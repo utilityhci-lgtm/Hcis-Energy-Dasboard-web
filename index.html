@@ -1070,7 +1070,7 @@
             renderAll();
 
             if (gsUrl) {
-                // Gunakan GET langsung agar 100% tembus di semua browser HP (Android/iOS) & Desktop
+                // Gunakan GET langsung; jika browser HP memblokir CORS pada redirect Apps Script, fallback ke no-cors
                 const getUrl = `${gsUrl}?action=addTx&payload=${encodeURIComponent(JSON.stringify(tx))}&t=${Date.now()}`;
                 fetch(getUrl, { cache: 'no-store' })
                     .then(res => res.json())
@@ -1082,7 +1082,15 @@
                         }
                     })
                     .catch(() => {
-                        showToast('Gagal mengirim ke Google Sheets. Cek koneksi internet.', 'error');
+                        // Fallback anti-CORS khusus browser HP (Android/iOS)
+                        fetch(getUrl, { mode: 'no-cors', cache: 'no-store' })
+                            .then(() => {
+                                showToast('Transaksi dikirim ke Google Sheets (Mode HP).', 'success');
+                                setTimeout(() => syncFromGoogleSheets(false), 1800);
+                            })
+                            .catch(() => {
+                                showToast('Gagal mengirim ke Google Sheets.', 'error');
+                            });
                     });
             }
 
@@ -1108,7 +1116,11 @@
                 const statusUrl = `${gsUrl}?action=updateStatus&id=${encodeURIComponent(id)}&status=${encodeURIComponent(tx.status)}&t=${Date.now()}`;
                 fetch(statusUrl, { cache: 'no-store' })
                     .then(() => setTimeout(() => syncFromGoogleSheets(false), 1200))
-                    .catch(() => showToast('Gagal update status ke Google Sheets.', 'error'));
+                    .catch(() => {
+                        fetch(statusUrl, { mode: 'no-cors', cache: 'no-store' })
+                            .then(() => setTimeout(() => syncFromGoogleSheets(false), 1800))
+                            .catch(() => showToast('Gagal update status ke Google Sheets.', 'error'));
+                    });
             }
             showToast(`Transaksi ${id} di-${tx.status}.`, isApproved ? 'success' : 'warning');
         }
