@@ -857,28 +857,28 @@ function jsonResponse(obj) {
             { username: 'user 5', password: 'user123', role: 'operator', name: 'Lucky', roleLabel: 'Operator Utility' },
             { username: 'user 6', password: 'user123', role: 'operator', name: 'Faizal', roleLabel: 'Operator Utility' },
             { username: 'user 7', password: 'user123', role: 'operator', name: 'Andik', roleLabel: 'Operator Utility' },
-            { username: 'user 8', password: 'user123', role: 'operator', name: 'Operator Utility 8', roleLabel: 'Operator Utility' }
+            { username: 'user 8', password: 'user123', role: 'operator', name: 'Arwin', roleLabel: 'Operator Utility' }
         ];
 
         // ===================== INITIAL MASTER DATA (17 SKU FROM XLSX) =====================
         const INITIAL_ITEMS = [
-            { sku: '3120001201', name: 'Pac', category: 'Chemical', unit: 'Kg', stock: 1200, minStock: 1000, price: 10300 },
-            { sku: '3120000248', name: 'Sodium chloride', category: 'Chemical', unit: 'Kg', stock: 10500, minStock: 9500, price: 1650 },
-            { sku: '3120001203', name: 'Anion', category: 'Chemical', unit: 'Kg', stock: 75, minStock: 60, price: 50000 },
-            { sku: '3120001202', name: 'Cation', category: 'Chemical', unit: 'Kg', stock: 70, minStock: 60, price: 63000 },
-            { sku: '3120000264', name: 'Sodium hypo chloride', category: 'Chemical', unit: 'Kg', stock: 850, minStock: 1000, price: 3500 },
-            { sku: '3180000145', name: 'Asc Ameroyal', category: 'Chemical', unit: 'Pail', stock: 4, minStock: 3, price: 2612500 },
-            { sku: '3185000544', name: 'Biospheres', category: 'Chemical', unit: 'Pail', stock: 3, minStock: 2, price: 2500000 },
-            { sku: '3120000259', name: 'Boiler mate', category: 'Chemical', unit: 'Pail', stock: 6, minStock: 7, price: 910000 },
-            { sku: '3185000612', name: 'CT UTY Archem 261', category: 'Chemical', unit: 'Set', stock: 3, minStock: 2, price: 1008000 },
-            { sku: '3185000613', name: 'CT UTY Archem 262', category: 'Chemical', unit: 'Set', stock: 3, minStock: 2, price: 1020000 },
-            { sku: '3185000614', name: 'CT UTY Archem 263', category: 'Chemical', unit: 'Set', stock: 3, minStock: 2, price: 1092000 },
-            { sku: '3170004368', name: 'Cartridge filter 0,5uM', category: 'Filter', unit: 'Pcs', stock: 60, minStock: 75, price: 65000 },
-            { sku: '3170011783', name: 'Cartridge filter 20uM', category: 'Filter', unit: 'Pcs', stock: 90, minStock: 75, price: 62000 },
-            { sku: '3170002982', name: 'Bag filter', category: 'Filter', unit: 'Pcs', stock: 65, minStock: 55, price: 60000 },
-            { sku: '3170004800', name: 'Ro membrane', category: 'Filter', unit: 'Pcs', stock: 12, minStock: 10, price: 9400000 },
-            { sku: '3183000120', name: 'Reagent Free chlorine', category: 'Chemical', unit: 'Pack', stock: 5, minStock: 4, price: 850000 },
-            { sku: '3185000595', name: 'Reagent COD', category: 'Chemical', unit: 'Box', stock: 4, minStock: 5, price: 1200000 }
+            { sku: '3120001201', name: 'Pac', category: 'Chemical', unit: 'Kg', stock: 0, minStock: 1000, price: 10300 },
+            { sku: '3120000248', name: 'Sodium chloride', category: 'Chemical', unit: 'Kg', stock: 0, minStock: 9500, price: 1650 },
+            { sku: '3120001203', name: 'Anion', category: 'Chemical', unit: 'Kg', stock: 0, minStock: 60, price: 50000 },
+            { sku: '3120001202', name: 'Cation', category: 'Chemical', unit: 'Kg', stock: 0, minStock: 60, price: 63000 },
+            { sku: '3120000264', name: 'Sodium hypo chloride', category: 'Chemical', unit: 'Kg', stock: 0, minStock: 1000, price: 3500 },
+            { sku: '3180000145', name: 'Asc Ameroyal', category: 'Chemical', unit: 'Pail', stock: 0, minStock: 3, price: 2612500 },
+            { sku: '3185000544', name: 'Biospheres', category: 'Chemical', unit: 'Pail', stock: 0, minStock: 2, price: 2500000 },
+            { sku: '3120000259', name: 'Boiler mate', category: 'Chemical', unit: 'Pail', stock: 0, minStock: 7, price: 910000 },
+            { sku: '3185000612', name: 'CT UTY Archem 261', category: 'Chemical', unit: 'Set', stock: 0, minStock: 2, price: 1008000 },
+            { sku: '3185000613', name: 'CT UTY Archem 262', category: 'Chemical', unit: 'Set', stock: 0, minStock: 2, price: 1020000 },
+            { sku: '3185000614', name: 'CT UTY Archem 263', category: 'Chemical', unit: 'Set', stock: 0, minStock: 2, price: 1092000 },
+            { sku: '3170004368', name: 'Cartridge filter 0,5uM', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 75, price: 65000 },
+            { sku: '3170011783', name: 'Cartridge filter 20uM', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 75, price: 62000 },
+            { sku: '3170002982', name: 'Bag filter', category: 'Filter', unit: 'Pcs', stock: 65, minStock: 0, price: 60000 },
+            { sku: '3170004800', name: 'Ro membrane', category: 'Filter', unit: 'Pcs', stock: 12, minStock: 0, price: 9400000 },
+            { sku: '3183000120', name: 'Reagent Free chlorine', category: 'Chemical', unit: 'Pack', stock: 0, minStock: 4, price: 850000 },
+            { sku: '3185000595', name: 'Reagent COD', category: 'Chemical', unit: 'Box', stock: 4, minStock: 0, price: 1200000 }
         ];
 
         const MONTHS = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
