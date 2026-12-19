@@ -857,16 +857,21 @@
 
         // ===================== RENDERING =====================
         function renderAll() {
-            populateSkuDropdowns();
-            renderKPIs();
-            renderRecentTx();
-            renderStockTable();
-            renderLogTable();
-            renderTrendChart();
-            renderAnalyticsChart();
-            renderAnalyticsTable();
-            renderNotifications();
-            updateSelectedSkuPreview();
+            const steps = [
+                populateSkuDropdowns,
+                renderKPIs,
+                renderRecentTx,
+                renderStockTable,
+                renderLogTable,
+                renderTrendChart,
+                renderAnalyticsChart,
+                renderAnalyticsTable,
+                renderNotifications,
+                updateSelectedSkuPreview
+            ];
+            steps.forEach(fn => {
+                try { fn(); } catch (e) { console.warn('Render warning:', fn.name, e); }
+            });
         }
 
         function populateSkuDropdowns() {
@@ -1069,8 +1074,12 @@
                 const getUrl = `${gsUrl}?action=addTx&payload=${encodeURIComponent(JSON.stringify(tx))}&t=${Date.now()}`;
                 fetch(getUrl, { cache: 'no-store' })
                     .then(res => res.json())
-                    .then(() => {
-                        setTimeout(() => syncFromGoogleSheets(false), 1200);
+                    .then(data => {
+                        if (data && data.status === 'ok') {
+                            setTimeout(() => syncFromGoogleSheets(false), 1200);
+                        } else {
+                            showToast(`Google Sheets menolak: ${data && data.message ? data.message : 'Deploy ulang Kode.gs (Versi baru)!'}`, 'error');
+                        }
                     })
                     .catch(() => {
                         showToast('Gagal mengirim ke Google Sheets. Cek koneksi internet.', 'error');
