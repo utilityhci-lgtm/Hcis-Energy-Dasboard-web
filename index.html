@@ -607,7 +607,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="text-lg font-bold text-white">Analitik Perbandingan Barang Keluar Bulanan</h3>
-                            <p class="text-xs text-slate-300/80">Bandingkan pemakaian setiap SKU antar bulan (Jul – Des 2026)</p>
+                            <p id="analytics-subtitle" class="text-xs text-slate-300/80">Bandingkan pemakaian setiap SKU 6 bulan terakhir</p>
                         </div>
                         <select id="analytics-sku-select" onchange="renderAnalytics()" class="glass-input px-3.5 py-2 text-xs sm:text-sm min-w-[220px]">
                             <option value="ALL">Semua Item (Total Gabungan)</option>
@@ -623,7 +623,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b border-white/15 text-slate-300/80 uppercase text-[10px] tracking-wider">
+                                <tr id="analytics-table-head" class="border-b border-white/15 text-slate-300/80 uppercase text-[10px] tracking-wider">
                                     <th class="py-2.5 pr-3">SKU</th>
                                     <th class="py-2.5 pr-3">Nama Barang</th>
                                     <th class="py-2.5 px-2 text-right">Jul</th>
@@ -633,7 +633,7 @@
                                     <th class="py-2.5 px-2 text-right">Nov</th>
                                     <th class="py-2.5 px-2 text-right">Des</th>
                                     <th class="py-2.5 px-2 text-right">Total</th>
-                                    <th class="py-2.5 pl-2 text-right">Trend Nov→Des</th>
+                                    <th class="py-2.5 pl-2 text-right">Trend</th>
                                 </tr>
                             </thead>
                             <tbody id="analytics-table-body" class="divide-y divide-white/10"></tbody>
@@ -915,8 +915,20 @@ function jsonResponse(obj) {
             { sku: '3185000595', name: 'Reagent COD', category: 'Chemical', unit: 'Box', stock: 0, minStock: 5, price: 1200000 }
         ];
 
-        const MONTHS = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
-        const MONTH_LABELS = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        // Otomatis tarik mundur 6 bulan dari bulan aktual sekarang
+        const SHORT_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const MONTHS = [];
+        const MONTH_LABELS = [];
+        (function initRollingMonths() {
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                MONTHS.push(`${yyyy}-${mm}`);
+                MONTH_LABELS.push(SHORT_MONTH_NAMES[d.getMonth()]);
+            }
+        })();
 
         const INITIAL_TX = [];
 
@@ -1750,6 +1762,21 @@ function jsonResponse(obj) {
 
         // ===================== ANALYTICS =====================
         function renderAnalytics() {
+            const subtitleEl = document.getElementById('analytics-subtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = `Bandingkan pemakaian setiap SKU antar bulan (${MONTH_LABELS[0]} – ${MONTH_LABELS[5]} ${MONTHS[5].slice(0, 4)})`;
+            }
+            const theadRow = document.getElementById('analytics-table-head');
+            if (theadRow) {
+                theadRow.innerHTML = `
+                    <th class="py-2.5 pr-3">SKU</th>
+                    <th class="py-2.5 pr-3">Nama Barang</th>
+                    ${MONTH_LABELS.map(m => `<th class="py-2.5 px-2 text-right">${m}</th>`).join('')}
+                    <th class="py-2.5 px-2 text-right">Total</th>
+                    <th class="py-2.5 pl-2 text-right">Trend ${MONTH_LABELS[4]}→${MONTH_LABELS[5]}</th>
+                `;
+            }
+
             const selectedSku = document.getElementById('analytics-sku-select').value;
             const monthlyTotals = MONTHS.map(m =>
                 transactions
