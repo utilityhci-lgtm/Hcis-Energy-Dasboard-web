@@ -306,8 +306,8 @@
                         <i id="manual-sync-icon" class="fa-solid fa-rotate text-sm"></i>
                         <span class="hidden sm:inline">Sync</span>
                     </button>
-                    <!-- Notification Bell -->
-                    <div class="relative">
+                    <!-- Notification Bell (Admin Only) -->
+                    <div id="notif-wrapper" data-role="admin" class="relative hidden">
                         <button id="notif-btn" onclick="toggleNotifDropdown()" class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-white relative">
                             <i class="fa-solid fa-bell text-sm"></i>
                             <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
@@ -1003,7 +1003,7 @@ function jsonResponse(obj) {
             const syncText = document.getElementById('sync-status-text');
             if (icon) icon.classList.add('fa-spin');
             try {
-                const res = await fetch(`${gsUrl}?action=getData&t=${Date.now()}`);
+                const res = await fetch(`${gsUrl}?action=getData&t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.status === 'ok') {
                     if (Array.isArray(data.masterItem) && data.masterItem.length > 0) {
@@ -1596,20 +1596,20 @@ function jsonResponse(obj) {
             refreshAll();
 
             if (gsUrl) {
+                const payloadStr = JSON.stringify({ action: 'addTx', tx });
                 fetch(gsUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'addTx', tx })
+                    body: payloadStr
                 })
                 .then(res => res.json())
                 .then(() => setTimeout(() => syncFromGoogleSheets(false), 1200))
                 .catch(() => {
-                    // Fallback jika CORS diblokir browser
-                    fetch(gsUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        body: JSON.stringify({ action: 'addTx', tx })
-                    }).finally(() => setTimeout(() => syncFromGoogleSheets(false), 1500));
+                    // Fallback GET agar 100% tembus dari semua browser HP (Android/iOS)
+                    const getUrl = `${gsUrl}?action=addTx&payload=${encodeURIComponent(JSON.stringify(tx))}&t=${Date.now()}`;
+                    fetch(getUrl, { cache: 'no-store' })
+                        .then(() => setTimeout(() => syncFromGoogleSheets(false), 1200))
+                        .catch(() => showToast('Gagal mengirim ke Google Sheets. Cek koneksi internet HP.', 'error'));
                 });
             }
 
@@ -1623,12 +1623,23 @@ function jsonResponse(obj) {
 
         document.getElementById('tx-page-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            if (btn && btn.disabled) return;
             const type = document.querySelector('input[name="txType"]:checked').value;
             const sku = document.getElementById('tx-sku').value;
             const qty = document.getElementById('tx-qty').value;
             const date = document.getElementById('tx-date').value;
             const note = document.getElementById('tx-note').value.trim();
             if (processNewTransaction(type, sku, qty, date, note)) {
+                if (btn) {
+                    const oldHtml = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = oldHtml;
+                    }, 1800);
+                }
                 e.target.reset();
                 setTodayDateInputs();
                 updateSelectedItemPreview();
