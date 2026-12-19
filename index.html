@@ -160,7 +160,7 @@
                     <span class="text-[11px] font-extrabold tracking-tight text-slate-900 mt-1">PT. HON CHUAN INDONESIA</span>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-white">HCI Control Stock</h1>
-                <p class="text-sm text-cyan-200/80 mt-1">Utility Inventory Management • v1.0</p>
+                <p class="text-sm text-cyan-200/80 mt-1">Utility Inventory Management • v3.0</p>
             </div>
 
             <!-- Login Form -->
@@ -957,9 +957,9 @@ function jsonResponse(obj) {
             const input = document.getElementById('gs-url-input');
             if (input) input.value = gsUrl;
             if (gsUrl) {
-                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (6 dtk)';
+                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (30 dtk)';
                 if (badge) {
-                    badge.textContent = 'Auto-Sync Aktif (6 dtk)';
+                    badge.textContent = 'Auto-Sync Aktif (30 dtk)';
                     badge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 font-medium';
                 }
             } else {
@@ -979,7 +979,7 @@ function jsonResponse(obj) {
                 if (gsUrl && currentUser) {
                     syncFromGoogleSheets(false);
                 }
-            }, 6000);
+            }, 30000);
         }
 
         async function syncFromGoogleSheets(isManual = false) {
