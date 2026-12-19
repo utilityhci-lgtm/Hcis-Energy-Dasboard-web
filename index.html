@@ -665,11 +665,14 @@
                 const savedItems = localStorage.getItem('hci_items_v3');
                 const savedTx = localStorage.getItem('hci_tx_v3');
                 const savedUser = localStorage.getItem('hci_user');
-                gsUrl = localStorage.getItem('hci_gs_url') || DEFAULT_GS_URL;
+                // Selalu pastikan URL menggunakan DEFAULT_GS_URL yang terbaru
+                gsUrl = DEFAULT_GS_URL;
+                localStorage.setItem('hci_gs_url', DEFAULT_GS_URL);
                 items = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(INITIAL_ITEMS));
                 transactions = savedTx ? JSON.parse(savedTx) : JSON.parse(JSON.stringify(INITIAL_TX));
                 currentUser = savedUser ? JSON.parse(savedUser) : null;
             } catch (e) {
+                gsUrl = DEFAULT_GS_URL;
                 items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
                 transactions = JSON.parse(JSON.stringify(INITIAL_TX));
             }
