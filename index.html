@@ -63,12 +63,18 @@
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
         <div class="glass-card rounded-3xl p-7 sm:p-9 w-full max-w-md animate-fade">
             <div class="flex flex-col items-center text-center mb-7">
-                <div class="bg-white rounded-2xl px-6 py-3 shadow-lg mb-4 flex flex-col items-center">
-                    <div class="bg-[#004a99] text-white font-extrabold text-xl tracking-wider px-5 py-1.5 rounded-xl border-2 border-[#003366]">THC</div>
-                    <span class="text-[11px] font-bold text-slate-800 tracking-tight mt-1.5">PT. HON CHUAN INDONESIA</span>
+                <div class="bg-white rounded-2xl px-6 py-4 shadow-xl mb-5 flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 120 72" class="w-24 h-14 mb-1.5" xmlns="http://www.w3.org/2000/svg" aria-label="Logo THC">
+                        <rect x="4" y="4" width="112" height="64" rx="8" fill="#004a99"/>
+                        <ellipse cx="60" cy="36" rx="45" ry="26" fill="#ffffff"/>
+                        <rect x="48" y="2" width="24" height="7" rx="3" fill="#ffffff"/>
+                        <rect x="48" y="63" width="24" height="7" rx="3" fill="#ffffff"/>
+                        <text x="60" y="45" text-anchor="middle" fill="#004a99" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="1.5">THC</text>
+                    </svg>
+                    <span class="text-[11px] font-extrabold text-slate-900 tracking-wide uppercase">PT. HON CHUAN INDONESIA</span>
                 </div>
-                <h1 class="text-2xl font-extrabold text-white tracking-tight">HCI Control Stock</h1>
-                <p class="text-xs font-medium text-cyan-300 mt-1">Utility Inventory Management • v3.0</p>
+                <h1 class="text-2xl sm:text-[26px] font-extrabold text-white tracking-tight">HCI Control Stock</h1>
+                <p class="text-sm font-medium text-cyan-200/90 mt-1">Utility Inventory Management • v3.0</p>
             </div>
 
             <form id="login-form" class="space-y-4">
@@ -110,18 +116,27 @@
         <!-- Sidebar -->
         <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 glass-card lg:m-3 lg:h-[calc(100vh-1.5rem)] lg:rounded-3xl flex flex-col justify-between p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
             <div>
-                <div class="flex items-center gap-3 pb-4 mb-4 border-b border-cyan-500/20">
-                    <div class="bg-white rounded-xl px-2.5 py-2 shadow flex items-center justify-center shrink-0">
-                        <span class="text-[#004a99] font-extrabold text-xs tracking-wider border border-[#004a99] px-1.5 py-0.5 rounded">THC</span>
+                <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-cyan-500/20">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="bg-white rounded-2xl w-12 h-12 shadow-md flex items-center justify-center p-1.5 shrink-0">
+                            <svg viewBox="0 0 120 72" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo THC">
+                                <rect x="4" y="4" width="112" height="64" rx="12" fill="#004a99"/>
+                                <ellipse cx="60" cy="36" rx="44" ry="23" fill="#ffffff"/>
+                                <text x="60" y="44" text-anchor="middle" fill="#004a99" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="29" letter-spacing="1.5">THC</text>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="font-extrabold text-[15px] text-white leading-tight truncate">HCI Control Stock</h2>
+                            <p class="text-[10.5px] text-cyan-300/90 truncate mt-0.5">PT. Hon Chuan Indonesia</p>
+                        </div>
                     </div>
-                    <div class="min-w-0">
-                        <h2 class="font-extrabold text-sm text-white leading-tight truncate">HCI Control Stock</h2>
-                        <p class="text-[10px] text-cyan-300/90 truncate">PT. Hon Chuan Indonesia</p>
-                    </div>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-300 hover:text-white p-1 shrink-0" aria-label="Tutup Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
 
                 <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-2 mb-2">Menu</p>
-                <nav class="space-y-1.5">
+                <nav class="space-y-2">
                     <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 border border-transparent hover:bg-white/10">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                         Dashboard
@@ -154,7 +169,7 @@
 
             <div class="pt-4 border-t border-cyan-500/20">
                 <div class="flex items-center gap-3 px-2 mb-3">
-                    <div id="user-avatar" class="w-9 h-9 rounded-full bg-cyan-500/25 border border-cyan-400/50 flex items-center justify-center font-bold text-cyan-200 text-sm shrink-0">A</div>
+                    <div id="user-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-cyan-600 shadow flex items-center justify-center font-extrabold text-white text-sm shrink-0">A</div>
                     <div class="min-w-0">
                         <p id="user-name" class="text-sm font-bold text-white truncate">Administrator</p>
                         <p id="user-role" class="text-[11px] text-cyan-300/80 truncate">Admin • Full Access</p>
@@ -629,7 +644,6 @@
             return u ? `${u.name} (${u.username})` : username;
         }
 
-        // Perbaiki selisih timezone UTC -> Lokal (WIB) agar tanggal 19/12 tidak mundur ke 18/12
         function normalizeDate(val) {
             if (!val) return '';
             const s = String(val).trim();
@@ -761,7 +775,6 @@
                 const data = await res.json();
                 applySyncedData(data, showMsg);
             } catch (e) {
-                // Fallback JSONP anti-CORS khusus browser HP (Android/iOS)
                 try {
                     const data = await fetchJsonp(url);
                     applySyncedData(data, showMsg);
@@ -842,7 +855,6 @@
             document.getElementById('user-role').textContent = currentUser.roleLabel;
             document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
 
-            // Tampilkan / sembunyikan elemen khusus admin (termasuk lonceng notifikasi)
             document.querySelectorAll('[data-role="admin"]').forEach(el => {
                 el.style.display = currentUser.role === 'admin' ? '' : 'none';
             });
@@ -1107,7 +1119,6 @@
             renderAll();
 
             if (gsUrl) {
-                // Gunakan GET langsung; jika browser HP memblokir CORS pada redirect Apps Script, fallback ke no-cors
                 const getUrl = `${gsUrl}?action=addTx&payload=${encodeURIComponent(JSON.stringify(tx))}&t=${Date.now()}`;
                 fetch(getUrl, { cache: 'no-store' })
                     .then(res => res.json())
@@ -1119,7 +1130,6 @@
                         }
                     })
                     .catch(() => {
-                        // Fallback anti-CORS khusus browser HP (Android/iOS)
                         fetch(getUrl, { mode: 'no-cors', cache: 'no-store' })
                             .then(() => {
                                 showToast('Transaksi dikirim ke Google Sheets (Mode HP).', 'success');
