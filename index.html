@@ -884,8 +884,8 @@ function jsonResponse(obj) {
         // ===================== USERS (1 ADMIN + 8 OPERATORS) =====================
         const USERS = [
             { username: 'admin', password: 'admin123', role: 'admin', name: 'Administrator', roleLabel: 'Admin • Full Access' },
-            { username: 'user 1', password: 'user123', role: 'operator', name: 'Didik', roleLabel: 'Leader Utility' },
-            { username: 'user 2', password: 'user123', role: 'operator', name: 'Dana', roleLabel: 'Leader Utility' },
+            { username: 'user 1', password: 'user123', role: 'operator', name: 'Didik', roleLabel: 'Operator Utility' },
+            { username: 'user 2', password: 'user123', role: 'operator', name: 'Dana', roleLabel: 'Operator Utility' },
             { username: 'user 3', password: 'user123', role: 'operator', name: 'Dadang', roleLabel: 'Operator Utility' },
             { username: 'user 4', password: 'user123', role: 'operator', name: 'Feri', roleLabel: 'Operator Utility' },
             { username: 'user 5', password: 'user123', role: 'operator', name: 'Lucky', roleLabel: 'Operator Utility' },
@@ -1584,7 +1584,21 @@ function jsonResponse(obj) {
             refreshAll();
 
             if (gsUrl) {
-                fetch(gsUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'addTx', tx }) }).catch(() => {});
+                fetch(gsUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'addTx', tx })
+                })
+                .then(res => res.json())
+                .then(() => setTimeout(() => syncFromGoogleSheets(false), 1200))
+                .catch(() => {
+                    // Fallback jika CORS diblokir browser
+                    fetch(gsUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: JSON.stringify({ action: 'addTx', tx })
+                    }).finally(() => setTimeout(() => syncFromGoogleSheets(false), 1500));
+                });
             }
 
             if (status === 'Pending') {
@@ -1705,7 +1719,19 @@ function jsonResponse(obj) {
             refreshAll();
 
             if (gsUrl) {
-                fetch(gsUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'updateStatus', id, status: tx.status }) }).catch(() => {});
+                fetch(gsUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'updateStatus', id, status: tx.status })
+                })
+                .then(() => setTimeout(() => syncFromGoogleSheets(false), 1200))
+                .catch(() => {
+                    fetch(gsUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: JSON.stringify({ action: 'updateStatus', id, status: tx.status })
+                    }).finally(() => setTimeout(() => syncFromGoogleSheets(false), 1500));
+                });
             }
         }
 
