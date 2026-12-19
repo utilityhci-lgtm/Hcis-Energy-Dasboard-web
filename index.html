@@ -657,25 +657,21 @@
             el.className = `pointer-events-auto border rounded-2xl px-4 py-3 text-xs font-semibold shadow-2xl animate-fade ${colors[type] || colors.success}`;
             el.textContent = msg;
             document.getElementById('toast-container').appendChild(el);
-            setTimeout(() => el.remove(), 3500);
+            setTimeout(() => el.remove(), 3800);
         }
 
+        // ===================== STORAGE & GOOGLE SHEETS SYNC =====================
         function loadData() {
-            try {
-                const savedItems = localStorage.getItem('hci_items_v3');
-                const savedTx = localStorage.getItem('hci_tx_v3');
-                const savedUser = localStorage.getItem('hci_user');
-                // Selalu pastikan URL menggunakan DEFAULT_GS_URL yang terbaru
-                gsUrl = DEFAULT_GS_URL;
-                localStorage.setItem('hci_gs_url', DEFAULT_GS_URL);
-                items = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(INITIAL_ITEMS));
-                transactions = savedTx ? JSON.parse(savedTx) : JSON.parse(JSON.stringify(INITIAL_TX));
-                currentUser = savedUser ? JSON.parse(savedUser) : null;
-            } catch (e) {
-                gsUrl = DEFAULT_GS_URL;
-                items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
-                transactions = JSON.parse(JSON.stringify(INITIAL_TX));
-            }
+            const savedItems = localStorage.getItem('hci_items_v3');
+            const savedTx = localStorage.getItem('hci_tx_v3');
+            const savedUser = localStorage.getItem('hci_user');
+            const savedUrl = localStorage.getItem('hci_gs_url');
+
+            items = savedItems ? JSON.parse(savedItems) : JSON.parse(JSON.stringify(INITIAL_ITEMS));
+            transactions = savedTx ? JSON.parse(savedTx) : JSON.parse(JSON.stringify(INITIAL_TX));
+            currentUser = savedUser ? JSON.parse(savedUser) : null;
+            gsUrl = (savedUrl && savedUrl.includes('script.google.com')) ? savedUrl : DEFAULT_GS_URL;
+            localStorage.setItem('hci_gs_url', gsUrl);
         }
 
         function saveData() {
@@ -683,57 +679,95 @@
             localStorage.setItem('hci_tx_v3', JSON.stringify(transactions));
         }
 
-        // ===================== SYNC GOOGLE SHEETS =====================
         function updateSyncStatus() {
             const el = document.getElementById('sync-status');
             if (!el) return;
-            if (gsUrl) {
-                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ${lastSyncTime ? `Auto-Sync • Terakhir ${lastSyncTime}` : 'Online • Auto-Sync Google Sheets (30 dtk)'}`;
+            if (!gsUrl) {
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Offline • Lokal Browser`;
+            } else if (lastSyncTime) {
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Auto-Sync • Terakhir ${lastSyncTime}`;
             } else {
-                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Mode Lokal (localStorage)`;
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Online • Auto-Sync Google Sheets (30 dtk)`;
             }
+        }
+
+        function applySyncedData(data, showMsg) {
+            if (data && data.status === 'ok') {
+                if (Array.isArray(data.masterItem) && data.masterItem.length > 0) {
+                    items = data.masterItem.map(r => ({
+                        sku: String(r.Kode_SKU),
+                        name: String(r.Nama_Item),
+                        category: String(r.Kategori),
+                        unit: String(r.Satuan),
+                        stock: Number(r.Stok_Akhir) || 0,
+                        rop: Number(r.Min_Stok_ROP) || 0,
+                        price: Number(r.Harga_Satuan) || 0
+                    }));
+                }
+                if (Array.isArray(data.logTransaksi)) {
+                    transactions = data.logTransaksi.map(t => ({
+                        id: String(t.ID),
+                        date: normalizeDate(t.Tanggal),
+                        user: String(t.User),
+                        type: String(t.Tipe),
+                        sku: String(t.Kode_SKU),
+                        itemName: String(t.Nama_Item),
+                        qty: Number(t.Qty) || 0,
+                        note: String(t.Keterangan || ''),
+                        status: String(t.Status)
+                    })).reverse();
+                }
+                saveData();
+                lastSyncTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateSyncStatus();
+                renderAll();
+                if (showMsg) showToast('Sinkronisasi Google Sheets berhasil!', 'success');
+            }
+        }
+
+        function fetchJsonp(url) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'hci_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    reject(new Error('JSONP timeout'));
+                }, 12000);
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+                window[cbName] = function (data) {
+                    cleanup();
+                    resolve(data);
+                };
+                script.onerror = function () {
+                    cleanup();
+                    reject(new Error('JSONP error'));
+                };
+                script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+                document.body.appendChild(script);
+            });
         }
 
         async function syncFromGoogleSheets(showMsg = false) {
             if (!gsUrl) return;
             const icon = document.getElementById('sync-icon');
             if (icon) icon.classList.add('animate-spin');
+            const url = `${gsUrl}?action=getData&t=${Date.now()}`;
             try {
-                const res = await fetch(`${gsUrl}?action=getData&t=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(url, { cache: 'no-store' });
                 const data = await res.json();
-                if (data.status === 'ok') {
-                    if (Array.isArray(data.masterItem) && data.masterItem.length > 0) {
-                        items = data.masterItem.map(r => ({
-                            sku: String(r.Kode_SKU),
-                            name: String(r.Nama_Item),
-                            category: String(r.Kategori),
-                            unit: String(r.Satuan),
-                            stock: Number(r.Stok_Akhir) || 0,
-                            rop: Number(r.Min_Stok_ROP) || 0,
-                            price: Number(r.Harga_Satuan) || 0
-                        }));
-                    }
-                    if (Array.isArray(data.logTransaksi)) {
-                        transactions = data.logTransaksi.map(t => ({
-                            id: String(t.ID),
-                            date: normalizeDate(t.Tanggal),
-                            user: String(t.User),
-                            type: String(t.Tipe),
-                            sku: String(t.Kode_SKU),
-                            itemName: String(t.Nama_Item),
-                            qty: Number(t.Qty) || 0,
-                            note: String(t.Keterangan || ''),
-                            status: String(t.Status)
-                        })).reverse();
-                    }
-                    saveData();
-                    lastSyncTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    updateSyncStatus();
-                    renderAll();
-                    if (showMsg) showToast('Sinkronisasi Google Sheets berhasil!', 'success');
-                }
+                applySyncedData(data, showMsg);
             } catch (e) {
-                if (showMsg) showToast('Gagal sync dari Google Sheets.', 'error');
+                // Fallback JSONP anti-CORS khusus browser HP (Android/iOS)
+                try {
+                    const data = await fetchJsonp(url);
+                    applySyncedData(data, showMsg);
+                } catch (e2) {
+                    if (showMsg) showToast('Gagal sync dari Google Sheets.', 'error');
+                }
             } finally {
                 if (icon) icon.classList.remove('animate-spin');
             }
