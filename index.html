@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HCI Control Stock — Utility Invfentory Management</title>
+    <title>HCI Control Stock — Utility Inventory Management</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -297,7 +297,9 @@
                 <div class="flex items-center gap-2.5 w-full sm:w-auto">
                     <div class="relative flex-1 sm:w-64 md:w-72">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300/70 text-xs"></i>
-                        <input id="global-search" type="text" placeholder="Cari SKU / nama barang..." class="glass-input w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-full">
+                        <input id="global-search" type="text" placeholder="Cari SKU / nama barang..." class="glass-input w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-full" autocomplete="off">
+                        <!-- Global Search Results Dropdown -->
+                        <div id="global-search-results" class="hidden absolute left-0 right-0 mt-2 glass-panel p-2 z-50 border border-white/25 max-h-80 overflow-y-auto shadow-2xl"></div>
                     </div>
                     <!-- Auto-Sync / Manual Sync Button -->
                     <button id="manual-sync-btn" onclick="syncFromGoogleSheets(true)" title="Sinkronisasi Sekarang" class="glass-pill h-10 px-3 rounded-full flex items-center gap-1.5 text-cyan-200 hover:text-white text-xs font-medium shrink-0">
@@ -846,6 +848,38 @@ function jsonResponse(obj) {
         </div>
     </div>
 
+    <!-- ======================== ITEM HISTORY & STOCK DETAIL MODAL ======================== -->
+    <div id="item-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-2xl p-5 sm:p-6 fade-in max-h-[88vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-white/15">
+                <div>
+                    <div id="detail-modal-sku" class="font-mono text-xs text-cyan-300 font-semibold">SKU</div>
+                    <h3 id="detail-modal-name" class="text-lg font-bold text-white leading-tight">Nama Item</h3>
+                </div>
+                <button onclick="closeItemDetailModal()" class="text-slate-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="detail-modal-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
+            <div class="text-xs font-semibold text-white mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-cyan-300"></i> Histori Transaksi Masuk & Keluar
+            </div>
+            <div class="overflow-y-auto flex-1 rounded-xl border border-white/10 bg-slate-950/25">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="sticky top-0 bg-slate-900/90 backdrop-blur-md">
+                        <tr class="border-b border-white/15 text-slate-300/80 uppercase text-[10px] tracking-wider">
+                            <th class="py-2.5 px-3">Tanggal</th>
+                            <th class="py-2.5 px-2">Tipe</th>
+                            <th class="py-2.5 px-2 text-right">Qty</th>
+                            <th class="py-2.5 px-2">User</th>
+                            <th class="py-2.5 px-2">Keterangan</th>
+                            <th class="py-2.5 px-3 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-modal-history" class="divide-y divide-white/10"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ===================== USERS (1 ADMIN + 8 OPERATORS) =====================
         const USERS = [
@@ -857,7 +891,7 @@ function jsonResponse(obj) {
             { username: 'user 5', password: 'user123', role: 'operator', name: 'Lucky', roleLabel: 'Operator Utility' },
             { username: 'user 6', password: 'user123', role: 'operator', name: 'Faizal', roleLabel: 'Operator Utility' },
             { username: 'user 7', password: 'user123', role: 'operator', name: 'Andik', roleLabel: 'Operator Utility' },
-            { username: 'user 8', password: 'user123', role: 'operator', name: 'Arwin', roleLabel: 'Operator Utility' }
+            { username: 'user 8', password: 'user123', role: 'operator', name: 'Operator Utility 8', roleLabel: 'Operator Utility' }
         ];
 
         // ===================== INITIAL MASTER DATA (17 SKU FROM XLSX) =====================
@@ -875,32 +909,16 @@ function jsonResponse(obj) {
             { sku: '3185000614', name: 'CT UTY Archem 263', category: 'Chemical', unit: 'Set', stock: 0, minStock: 2, price: 1092000 },
             { sku: '3170004368', name: 'Cartridge filter 0,5uM', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 75, price: 65000 },
             { sku: '3170011783', name: 'Cartridge filter 20uM', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 75, price: 62000 },
-            { sku: '3170002982', name: 'Bag filter', category: 'Filter', unit: 'Pcs', stock: 65, minStock: 0, price: 60000 },
-            { sku: '3170004800', name: 'Ro membrane', category: 'Filter', unit: 'Pcs', stock: 12, minStock: 0, price: 9400000 },
+            { sku: '3170002982', name: 'Bag filter', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 55, price: 60000 },
+            { sku: '3170004800', name: 'Ro membrane', category: 'Filter', unit: 'Pcs', stock: 0, minStock: 10, price: 9400000 },
             { sku: '3183000120', name: 'Reagent Free chlorine', category: 'Chemical', unit: 'Pack', stock: 0, minStock: 4, price: 850000 },
-            { sku: '3185000595', name: 'Reagent COD', category: 'Chemical', unit: 'Box', stock: 4, minStock: 0, price: 1200000 }
+            { sku: '3185000595', name: 'Reagent COD', category: 'Chemical', unit: 'Box', stock: 0, minStock: 5, price: 1200000 }
         ];
 
         const MONTHS = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
         const MONTH_LABELS = ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-        const INITIAL_TX = [
-            { id: 'TX-2026-101', date: '2026-07-14', user: 'user 1', type: 'OUT', sku: '3120001201', itemName: 'Pac', qty: 300, note: 'Dosing WTP Line 1', status: 'Approved' },
-            { id: 'TX-2026-102', date: '2026-07-22', user: 'user 2', type: 'OUT', sku: '3170004368', itemName: 'Cartridge filter 0,5uM', qty: 20, note: 'Ganti filter housing A', status: 'Approved' },
-            { id: 'TX-2026-103', date: '2026-08-05', user: 'user 3', type: 'OUT', sku: '3120000248', itemName: 'Sodium chloride', qty: 1500, note: 'Regenerasi softener #1', status: 'Approved' },
-            { id: 'TX-2026-104', date: '2026-08-18', user: 'user 1', type: 'OUT', sku: '3120000264', itemName: 'Sodium hypo chloride', qty: 250, note: 'Dosing klorinasi WTP', status: 'Approved' },
-            { id: 'TX-2026-105', date: '2026-09-09', user: 'user 4', type: 'OUT', sku: '3170011783', itemName: 'Cartridge filter 20uM', qty: 25, note: 'PM Bulanan RO', status: 'Approved' },
-            { id: 'TX-2026-106', date: '2026-09-21', user: 'user 2', type: 'OUT', sku: '3120000259', itemName: 'Boiler mate', qty: 2, note: 'Treatment boiler #2', status: 'Approved' },
-            { id: 'TX-2026-107', date: '2026-10-10', user: 'user 5', type: 'OUT', sku: '3170002982', itemName: 'Bag filter', qty: 15, note: 'Penggantian bag filter', status: 'Approved' },
-            { id: 'TX-2026-108', date: '2026-10-25', user: 'user 1', type: 'OUT', sku: '3120001201', itemName: 'Pac', qty: 400, note: 'Dosing WTP rutin', status: 'Approved' },
-            { id: 'TX-2026-109', date: '2026-11-08', user: 'user 6', type: 'OUT', sku: '3170004368', itemName: 'Cartridge filter 0,5uM', qty: 24, note: 'Penggantian filter RO', status: 'Approved' },
-            { id: 'TX-2026-110', date: '2026-11-19', user: 'user 3', type: 'IN', sku: '3120001201', itemName: 'Pac', qty: 1000, note: 'Restock PO-8821', status: 'Approved' },
-            { id: 'TX-2026-111', date: '2026-11-26', user: 'user 7', type: 'OUT', sku: '3185000612', itemName: 'CT UTY Archem 261', qty: 1, note: 'Treatment Cooling Tower', status: 'Approved' },
-            { id: 'TX-2026-112', date: '2026-12-03', user: 'user 2', type: 'IN', sku: '3120000248', itemName: 'Sodium chloride', qty: 5000, note: 'Restock PO-8910', status: 'Approved' },
-            { id: 'TX-2026-113', date: '2026-12-10', user: 'user 1', type: 'OUT', sku: '3120001201', itemName: 'Pac', qty: 250, note: 'Dosing WTP Line 1', status: 'Pending' },
-            { id: 'TX-2026-114', date: '2026-12-15', user: 'user 4', type: 'OUT', sku: '3170004368', itemName: 'Cartridge filter 0,5uM', qty: 10, note: 'Penggantian mendadak', status: 'Pending' },
-            { id: 'TX-2026-115', date: '2026-12-18', user: 'user 8', type: 'OUT', sku: '3185000595', itemName: 'Reagent COD', qty: 1, note: 'Analisa lab WWTP', status: 'Pending' }
-        ];
+        const INITIAL_TX = [];
 
         // ===================== STATE MANAGEMENT =====================
         // Tempel URL Web App Google Apps Script Anda di bawah ini agar SEMUA HP/PC otomatis terhubung
@@ -914,8 +932,8 @@ function jsonResponse(obj) {
         let analyticsChart = null;
 
         function loadData() {
-            items = JSON.parse(localStorage.getItem('hci_items_v2')) || INITIAL_ITEMS;
-            transactions = JSON.parse(localStorage.getItem('hci_tx_v2')) || INITIAL_TX;
+            items = JSON.parse(localStorage.getItem('hci_items_v3')) || INITIAL_ITEMS;
+            transactions = JSON.parse(localStorage.getItem('hci_tx_v3')) || INITIAL_TX;
             gsUrl = localStorage.getItem('hci_gs_url') || DEFAULT_GS_URL;
             const savedUser = localStorage.getItem('hci_current_user');
             if (savedUser) {
@@ -925,8 +943,8 @@ function jsonResponse(obj) {
         }
 
         function saveData() {
-            localStorage.setItem('hci_items_v2', JSON.stringify(items));
-            localStorage.setItem('hci_tx_v2', JSON.stringify(transactions));
+            localStorage.setItem('hci_items_v3', JSON.stringify(items));
+            localStorage.setItem('hci_tx_v3', JSON.stringify(transactions));
         }
 
         function formatRupiah(num) {
@@ -939,9 +957,9 @@ function jsonResponse(obj) {
             const input = document.getElementById('gs-url-input');
             if (input) input.value = gsUrl;
             if (gsUrl) {
-                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (30 dtk)';
+                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (6 dtk)';
                 if (badge) {
-                    badge.textContent = 'Auto-Sync Aktif (30 dtk)';
+                    badge.textContent = 'Auto-Sync Aktif (6 dtk)';
                     badge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 font-medium';
                 }
             } else {
@@ -1140,21 +1158,38 @@ function jsonResponse(obj) {
 
         // ===================== DROPDOWNS & SEARCH =====================
         function populateSkuDropdowns() {
+            // Simpan nilai pilihan saat ini agar tidak reset saat Auto-Sync berjalan
+            const txSkuEl = document.getElementById('tx-sku');
+            const modalTxSkuEl = document.getElementById('modal-tx-sku');
+            const filterSkuEl = document.getElementById('filter-sku');
+            const analSkuEl = document.getElementById('analytics-sku-select');
+
+            const prevTxSku = txSkuEl.value;
+            const prevModalTxSku = modalTxSkuEl.value;
+            const prevFilterSku = filterSkuEl.value;
+            const prevAnalSku = analSkuEl.value;
+
             const opts = items.map(it =>
                 `<option value="${it.sku}">${it.sku} — ${it.name} (Stok: ${it.stock} ${it.unit})</option>`
             ).join('');
-            document.getElementById('tx-sku').innerHTML = opts;
-            document.getElementById('modal-tx-sku').innerHTML = opts;
+            txSkuEl.innerHTML = opts;
+            modalTxSkuEl.innerHTML = opts;
 
             const filterOpts = `<option value="">Semua SKU</option>` + items.map(it =>
                 `<option value="${it.sku}">${it.sku} — ${it.name}</option>`
             ).join('');
-            document.getElementById('filter-sku').innerHTML = filterOpts;
+            filterSkuEl.innerHTML = filterOpts;
 
             const analOpts = `<option value="ALL">Semua Item (Total Gabungan)</option>` + items.map(it =>
                 `<option value="${it.sku}">${it.sku} — ${it.name}</option>`
             ).join('');
-            document.getElementById('analytics-sku-select').innerHTML = analOpts;
+            analSkuEl.innerHTML = analOpts;
+
+            // Kembalikan nilai pilihan sebelumnya jika masih tersedia
+            if (prevTxSku && items.some(i => i.sku === prevTxSku)) txSkuEl.value = prevTxSku;
+            if (prevModalTxSku && items.some(i => i.sku === prevModalTxSku)) modalTxSkuEl.value = prevModalTxSku;
+            if (prevFilterSku && items.some(i => i.sku === prevFilterSku)) filterSkuEl.value = prevFilterSku;
+            if (prevAnalSku && (prevAnalSku === 'ALL' || items.some(i => i.sku === prevAnalSku))) analSkuEl.value = prevAnalSku;
 
             updateSelectedItemPreview();
         }
@@ -1179,10 +1214,128 @@ function jsonResponse(obj) {
         }
         document.getElementById('tx-sku').addEventListener('change', updateSelectedItemPreview);
 
-        document.getElementById('global-search').addEventListener('input', () => {
+        document.getElementById('global-search').addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
             renderStockTable();
             if (currentUser?.role === 'admin') renderLogsTable();
+            renderGlobalSearchDropdown(q);
         });
+
+        document.getElementById('global-search').addEventListener('focus', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            if (q) renderGlobalSearchDropdown(q);
+        });
+
+        document.getElementById('global-search').addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const q = e.target.value.trim().toLowerCase();
+            if (!q) return;
+
+            const matches = items.filter(it =>
+                it.sku.toLowerCase().includes(q) || it.name.toLowerCase().includes(q)
+            );
+            document.getElementById('global-search-results').classList.add('hidden');
+
+            if (!matches.length) {
+                showToast('SKU atau nama barang tidak ditemukan.', 'warning');
+                return;
+            }
+
+            const target = matches[0];
+            if (currentUser?.role === 'admin') {
+                navigate('logs');
+                document.getElementById('filter-sku').value = target.sku;
+                renderLogsTable();
+                showToast(`Menampilkan log untuk ${target.sku} — ${target.name}`, 'info');
+            } else {
+                openItemDetailModal(target.sku);
+            }
+        });
+
+        function renderGlobalSearchDropdown(q) {
+            const box = document.getElementById('global-search-results');
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const matches = items.filter(it =>
+                it.sku.toLowerCase().includes(q) || it.name.toLowerCase().includes(q)
+            );
+            if (!matches.length) {
+                box.innerHTML = '<div class="text-xs text-slate-300/80 p-3 text-center">SKU / barang tidak ditemukan.</div>';
+                box.classList.remove('hidden');
+                return;
+            }
+            box.innerHTML = matches.map(it => {
+                const st = getStockStatus(it);
+                return `
+                    <button type="button" onclick="openItemDetailModal('${it.sku}')" class="w-full text-left p-2.5 rounded-xl hover:bg-white/10 transition flex items-center justify-between gap-2 border-b border-white/5 last:border-0">
+                        <div class="min-w-0">
+                            <div class="font-mono text-[10px] text-cyan-300 font-semibold">${it.sku}</div>
+                            <div class="text-xs font-semibold text-white truncate">${it.name}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-bold text-white">${it.stock.toLocaleString('id-ID')} <span class="text-[10px] font-normal text-slate-300">${it.unit}</span></div>
+                            <div class="mt-0.5">${statusBadge(st)}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            box.classList.remove('hidden');
+        }
+
+        function openItemDetailModal(sku) {
+            const it = items.find(x => x.sku === sku);
+            if (!it) return;
+            document.getElementById('global-search-results').classList.add('hidden');
+
+            document.getElementById('detail-modal-sku').textContent = `${it.sku} • ${it.category}`;
+            document.getElementById('detail-modal-name').textContent = it.name;
+
+            const itemTx = transactions.filter(t => t.sku === sku).sort((a, b) => b.date.localeCompare(a.date));
+            const totalIn = itemTx.filter(t => t.type === 'IN' && t.status !== 'Rejected').reduce((s, t) => s + Number(t.qty), 0);
+            const totalOut = itemTx.filter(t => t.type === 'OUT' && t.status !== 'Rejected').reduce((s, t) => s + Number(t.qty), 0);
+
+            document.getElementById('detail-modal-stats').innerHTML = `
+                <div class="glass-card p-3 rounded-xl">
+                    <div class="text-[10px] text-slate-300/75 uppercase">Stok Real-Time</div>
+                    <div class="text-lg font-extrabold text-white mt-0.5">${it.stock.toLocaleString('id-ID')} <span class="text-xs font-normal text-cyan-200">${it.unit}</span></div>
+                </div>
+                <div class="glass-card p-3 rounded-xl">
+                    <div class="text-[10px] text-slate-300/75 uppercase">Min. ROP</div>
+                    <div class="text-lg font-extrabold text-amber-200 mt-0.5">${it.minStock.toLocaleString('id-ID')} <span class="text-xs font-normal text-slate-300">${it.unit}</span></div>
+                </div>
+                <div class="glass-card p-3 rounded-xl">
+                    <div class="text-[10px] text-slate-300/75 uppercase">Total Masuk</div>
+                    <div class="text-lg font-extrabold text-emerald-300 mt-0.5">+${totalIn.toLocaleString('id-ID')}</div>
+                </div>
+                <div class="glass-card p-3 rounded-xl">
+                    <div class="text-[10px] text-slate-300/75 uppercase">Total Keluar</div>
+                    <div class="text-lg font-extrabold text-amber-300 mt-0.5">-${totalOut.toLocaleString('id-ID')}</div>
+                </div>
+            `;
+
+            document.getElementById('detail-modal-history').innerHTML = itemTx.length
+                ? itemTx.map(t => `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${t.date}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap">${t.type === 'IN' ? '<span class="text-emerald-300 font-semibold">Masuk</span>' : '<span class="text-amber-300 font-semibold">Keluar</span>'}</td>
+                        <td class="py-2.5 px-2 text-right font-bold text-white">${t.qty}</td>
+                        <td class="py-2.5 px-2 text-slate-200 whitespace-nowrap">${getUserDisplayName(t.user)}</td>
+                        <td class="py-2.5 px-2 text-slate-300 max-w-[160px] truncate" title="${t.note}">${t.note}</td>
+                        <td class="py-2.5 px-3 text-center">${statusBadge(t.status)}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="6" class="text-center py-6 text-slate-400">Belum ada histori transaksi untuk item ini.</td></tr>';
+
+            document.getElementById('item-detail-modal').classList.remove('hidden');
+        }
+
+        function closeItemDetailModal() {
+            document.getElementById('item-detail-modal').classList.add('hidden');
+        }
 
         // ===================== HELPERS =====================
         function getUserDisplayName(username) {
@@ -1660,16 +1813,21 @@ function jsonResponse(obj) {
                 syncFromGoogleSheets(false);
                 startAutoSync();
             } catch (e) {
-                showToast('URL disimpan. (Pastikan Web App sudah di-deploy dengan akses Anyone).', 'warning');
+                showToast('Gagal terhubung ke Google Sheets. Pastikan URL Web App benar dan akses diset ke Anyone.', 'warning');
             }
         }
 
-        // Close notif dropdown when clicking outside
+        // Close notif & search dropdowns when clicking outside
         document.addEventListener('click', (e) => {
             const dd = document.getElementById('notif-dropdown');
             const btn = document.getElementById('notif-btn');
-            if (!dd.contains(e.target) && !btn.contains(e.target)) {
+            if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
                 dd.classList.add('hidden');
+            }
+            const sInput = document.getElementById('global-search');
+            const sResults = document.getElementById('global-search-results');
+            if (sInput && sResults && !sInput.contains(e.target) && !sResults.contains(e.target)) {
+                sResults.classList.add('hidden');
             }
         });
 
