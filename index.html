@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HCI Control Stock — Utility Inventory Management</title>
+    <title>HCI Control Stock — Utility Invfentory Management</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -673,23 +673,23 @@
 // Lalu Deploy > Manage deployments > Edit > New version (Who has access: Anyone)
 
 var DEFAULT_ITEMS = [
-  ['3120001201', 'Pac', 'Chemical', 'Kg', 1200, 1000, 10300],
-  ['3120000248', 'Sodium chloride', 'Chemical', 'Kg', 10500, 9500, 1650],
-  ['3120001203', 'Anion', 'Chemical', 'Kg', 75, 60, 50000],
-  ['3120001202', 'Cation', 'Chemical', 'Kg', 70, 60, 63000],
-  ['3120000264', 'Sodium hypo chloride', 'Chemical', 'Kg', 850, 1000, 3500],
-  ['3180000145', 'Asc Ameroyal', 'Chemical', 'Pail', 4, 3, 2612500],
-  ['3185000544', 'Biospheres', 'Chemical', 'Pail', 3, 2, 2500000],
-  ['3120000259', 'Boiler mate', 'Chemical', 'Pail', 6, 7, 910000],
-  ['3185000612', 'CT UTY Archem 261', 'Chemical', 'Set', 3, 2, 1008000],
-  ['3185000613', 'CT UTY Archem 262', 'Chemical', 'Set', 3, 2, 1020000],
-  ['3185000614', 'CT UTY Archem 263', 'Chemical', 'Set', 3, 2, 1092000],
-  ['3170004368', 'Cartridge filter 0,5uM', 'Filter', 'Pcs', 60, 75, 65000],
-  ['3170011783', 'Cartridge filter 20uM', 'Filter', 'Pcs', 90, 75, 62000],
-  ['3170002982', 'Bag filter', 'Filter', 'Pcs', 65, 55, 60000],
-  ['3170004800', 'Ro membrane', 'Filter', 'Pcs', 12, 10, 9400000],
-  ['3183000120', 'Reagent Free chlorine', 'Chemical', 'Pack', 5, 4, 850000],
-  ['3185000595', 'Reagent COD', 'Chemical', 'Box', 4, 5, 1200000]
+  ['3120001201', 'Pac', 'Chemical', 'Kg', 0, 1000, 10300],
+  ['3120000248', 'Sodium chloride', 'Chemical', 'Kg', 0, 9500, 1650],
+  ['3120001203', 'Anion', 'Chemical', 'Kg', 0, 60, 50000],
+  ['3120001202', 'Cation', 'Chemical', 'Kg', 0, 60, 63000],
+  ['3120000264', 'Sodium hypo chloride', 'Chemical', 'Kg', 0, 1000, 3500],
+  ['3180000145', 'Asc Ameroyal', 'Chemical', 'Pail', 0, 3, 2612500],
+  ['3185000544', 'Biospheres', 'Chemical', 'Pail', 0, 2, 2500000],
+  ['3120000259', 'Boiler mate', 'Chemical', 'Pail', 0, 7, 910000],
+  ['3185000612', 'CT UTY Archem 261', 'Chemical', 'Set', 0, 2, 1008000],
+  ['3185000613', 'CT UTY Archem 262', 'Chemical', 'Set', 0, 2, 1020000],
+  ['3185000614', 'CT UTY Archem 263', 'Chemical', 'Set', 0, 2, 1092000],
+  ['3170004368', 'Cartridge filter 0,5uM', 'Filter', 'Pcs', 0, 75, 65000],
+  ['3170011783', 'Cartridge filter 20uM', 'Filter', 'Pcs', 0, 75, 62000],
+  ['3170002982', 'Bag filter', 'Filter', 'Pcs', 0, 55, 60000],
+  ['3170004800', 'Ro membrane', 'Filter', 'Pcs', 0, 10, 9400000],
+  ['3183000120', 'Reagent Free chlorine', 'Chemical', 'Pack', 0, 4, 850000],
+  ['3185000595', 'Reagent COD', 'Chemical', 'Box', 0, 5, 1200000]
 ];
 
 function setupSheets() {
@@ -939,9 +939,9 @@ function jsonResponse(obj) {
             const input = document.getElementById('gs-url-input');
             if (input) input.value = gsUrl;
             if (gsUrl) {
-                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (20 dtk)';
+                if (syncText) syncText.textContent = 'Online • Auto-Sync Google Sheets (30 dtk)';
                 if (badge) {
-                    badge.textContent = 'Auto-Sync Aktif (20 dtk)';
+                    badge.textContent = 'Auto-Sync Aktif (30 dtk)';
                     badge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 font-medium';
                 }
             } else {
