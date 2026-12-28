@@ -243,7 +243,16 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <div id="currentMonthLabel" class="text-sm font-medium text-sky-100/95">Desember 2026</div>
+            <div id="liveClockWidget" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/35 border border-white/15 shadow-inner shrink-0" title="Waktu lokal perangkat">
+              <i data-lucide="clock" class="w-4 h-4 text-fs-mint shrink-0"></i>
+              <div class="leading-tight">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="liveClockTime" class="text-sm font-bold font-mono tracking-wider text-fs-mint tabular-nums">--:--:--</span>
+                  <span id="liveClockTz" class="text-[10px] font-bold uppercase tracking-wider text-amber-300">--</span>
+                </div>
+                <div id="currentMonthLabel" class="text-[10px] font-medium text-sky-100/80 whitespace-nowrap">Desember 2026</div>
+              </div>
+            </div>
             <div class="no-print inline-flex items-center rounded-full bg-slate-900/35 border border-white/15 p-0.5 text-[11px] font-bold" role="group" aria-label="Pilih Bahasa">
               <button id="langIdBtn" class="lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition" data-lang="id">ID</button>
               <button id="langEnBtn" class="lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition" data-lang="en">EN</button>
@@ -1014,6 +1023,43 @@
     const fmt = (n, d = 1) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
     const fmtInt = (n) => Math.round(Number(n || 0)).toLocaleString('id-ID');
     const formatTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+
+    function getLocalTzShort(date = new Date()) {
+      try {
+        const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const map = {
+          'Asia/Jakarta': 'WIB',
+          'Asia/Pontianak': 'WIB',
+          'Asia/Makassar': 'WITA',
+          'Asia/Ujung_Pandang': 'WITA',
+          'Asia/Jayapura': 'WIT'
+        };
+        if (map[tzName]) return map[tzName];
+        const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(date);
+        const found = parts.find(p => p.type === 'timeZoneName');
+        if (found && found.value) return found.value;
+      } catch (e) {}
+      const offMin = -date.getTimezoneOffset();
+      const sign = offMin >= 0 ? '+' : '-';
+      const hrs = Math.floor(Math.abs(offMin) / 60);
+      return `GMT${sign}${hrs}`;
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const timeStr = formatTime(now);
+      const tzShort = getLocalTzShort(now);
+      const locale = state.lang === 'en' ? 'en-US' : 'id-ID';
+      const dateStr = now.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      const timeEl = document.getElementById('liveClockTime');
+      const tzEl = document.getElementById('liveClockTz');
+      const dateEl = document.getElementById('currentMonthLabel');
+      const sbEl = document.getElementById('sidebarTimestamp');
+      if (timeEl) timeEl.textContent = timeStr;
+      if (tzEl) tzEl.textContent = tzShort;
+      if (dateEl) dateEl.textContent = dateStr;
+      if (sbEl) sbEl.textContent = `${timeStr} ${tzShort}`;
+    }
     const isWbpHour = (h) => h >= 18 && h < 22;
 
     function fmtRpShort(val) {
@@ -1585,8 +1631,8 @@
       document.getElementById('pageTitle').textContent = meta.title;
       document.getElementById('pageSubtitle').textContent = t(state.view === 'overview' ? 'subOverview' : state.view === 'utility' ? 'subUtility' : state.view === 'beverage' ? 'subBeverage' : 'subPackaging');
       document.getElementById('powerMeterTitle').textContent = t(state.view === 'overview' ? 'meterOverview' : state.view === 'utility' ? 'meterUtility' : state.view === 'beverage' ? 'meterBeverage' : 'meterPackaging');
-      document.getElementById('currentMonthLabel').textContent = mtd.monthLabel;
-      document.getElementById('sidebarTimestamp').textContent = `${nowStr} WIB`;
+      updateLiveClock();
+      /* updated every second by updateLiveClock() */
 
       const zb = document.getElementById('sidebarZoneBadge');
       zb.textContent = nowWbp ? t('activeWbp') : t('activeLwbp');
@@ -1930,6 +1976,8 @@
       initBillingLedger();
       initCharts();
       applyLanguage();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
       startLiveLoop();
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
