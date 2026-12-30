@@ -631,6 +631,107 @@
     const BILLING_KEY = 'hci_energy_billing_ledger_v2';
     const FB_KEY = 'hci_energy_firebase_cfg_v2';
 
+    const I18N = {
+      id: {
+        navOverview: 'Menu Utama',
+        navSteam: 'Trend Steam',
+        navLpComp: 'Trend LP Compressor',
+        navHpComp1: 'Trend HP Compressor 1',
+        navHpComp2: 'Trend HP Compressor 2',
+        navFirebase: 'Koneksi ESP32 / Firebase',
+        navTariff: 'Tarif LWBP / WBP',
+        navBilling: 'Log Tagihan Harian',
+        navExportCsv: 'Ekspor CSV Sensor',
+        navDownloadImg: 'Download Gambar (PNG)',
+        sidebarSensor: 'Sensor',
+        rangeDay: '24 Jam',
+        rangeMonth: 'Bulan Ini',
+        range30: '30 Hari',
+        editTariff: 'Ubah Tarif',
+        cardBillTitle: 'Estimasi Tagihan (Bulanan)',
+        cardChangeTitle: 'Perubahan Tagihan',
+        vsLastMonth: 'vs Bulan Lalu',
+        cardUsageEstTitle: 'Usage Estimate (kWh)',
+        cardMixTitle: 'Distribusi Energi & Emisi',
+        co2Label: 'Emisi CO₂ (0,85/kWh)',
+        chartEnergy: 'Grafik Pemakaian Energi (kWh)',
+        chartAmpere: 'Grafik Arus / Ampere (A) — MV',
+        chartVln: 'Grafik Voltase Phase–Netral (L–N) [V]',
+        chartCosq: 'Grafik Cos φ (Power Factor)',
+        chartVll: 'Grafik Voltase 3 Phase (L–L) — Kubikel 20 kV',
+        billingLogTitle: 'Log Estimasi Tagihan per Hari',
+        sensorLogTitle: 'Log Data Sensor Terbaru',
+        activeLoadArea: 'Beban Aktif per Area (kW)',
+        activeLoadUnit: 'Beban Aktif Area',
+        daysUnit: 'Hari',
+        daysShort: 'hr',
+        zoneLwbp: 'LWBP AKTIF',
+        zoneWbp: 'WBP AKTIF',
+        waitingFb: 'MENUNGGU FIREBASE',
+        langSwitched: 'Bahasa diubah ke Bahasa Indonesia',
+        rangeLabels: { harian: '24 Jam', mingguan: 'Bulan Ini', bulanan: '30 Hari' }
+      },
+      en: {
+        navOverview: 'Main Menu',
+        navSteam: 'Steam Trend',
+        navLpComp: 'LP Compressor Trend',
+        navHpComp1: 'HP Compressor 1 Trend',
+        navHpComp2: 'HP Compressor 2 Trend',
+        navFirebase: 'ESP32 / Firebase Config',
+        navTariff: 'LWBP / WBP Tariff',
+        navBilling: 'Daily Billing Log',
+        navExportCsv: 'Export Sensor CSV',
+        navDownloadImg: 'Download Image (PNG)',
+        sidebarSensor: 'Sensors',
+        rangeDay: '24 Hours',
+        rangeMonth: 'This Month',
+        range30: '30 Days',
+        editTariff: 'Edit Tariff',
+        cardBillTitle: 'Estimated Bill (Monthly)',
+        cardChangeTitle: 'Change in Cost',
+        vsLastMonth: 'vs Last Month',
+        cardUsageEstTitle: 'Usage Estimate (kWh)',
+        cardMixTitle: 'Energy & Emission Mix',
+        co2Label: 'CO₂ Emission (0.85/kWh)',
+        chartEnergy: 'Energy Usage Chart (kWh)',
+        chartAmpere: 'Current / Ampere Chart (A) — MV',
+        chartVln: 'Voltage Phase–Neutral (L–N) [V]',
+        chartCosq: 'Cos φ (Power Factor) Chart',
+        chartVll: '3-Phase Voltage (L–L) — 20 kV Cubicle',
+        billingLogTitle: 'Daily Estimated Billing Log',
+        sensorLogTitle: 'Latest Sensor Data Log',
+        activeLoadArea: 'Active Load by Area (kW)',
+        activeLoadUnit: 'Area Active Load',
+        daysUnit: 'Days',
+        daysShort: 'd',
+        zoneLwbp: 'LWBP ACTIVE',
+        zoneWbp: 'WBP ACTIVE',
+        waitingFb: 'WAITING FIREBASE',
+        langSwitched: 'Language switched to English',
+        rangeLabels: { harian: '24 Hours', mingguan: 'This Month', bulanan: '30 Days' }
+      }
+    };
+
+    const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[state.lang] && I18N[state.lang][key]) {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        const active = b.dataset.lang === state.lang;
+        b.className = active
+          ? 'lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition'
+          : 'lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition';
+      });
+      updateConnUI(state.fbConnected);
+      updateLiveClock();
+    }
+
     const AREA_META = {
       overview: { title: 'Energy Dashboard', capKVA: 2500, capKW: 2125, maxAmp: 100 },
       utility: { title: 'Energy Dashboard', capKVA: 1000, capKW: 850, maxAmp: 40 },
@@ -950,6 +1051,12 @@
       document.getElementById('pageTitle').textContent = meta.title;
       document.getElementById('pageSubtitle').textContent = state.view === 'overview' ? 'Surabaya Plant • Kubikel 20 kV' : `Surabaya Plant • Kubikel 20 kV • ${state.view.toUpperCase()}`;
       document.getElementById('powerMeterTitle').textContent = state.view === 'overview' ? 'Power Meter Live — Kubikel 20 kV (Plant Total)' : `Power Meter Live — Kubikel 20 kV (${state.view.toUpperCase()})`;
+      document.getElementById('activeLoadTitle').textContent = state.view === 'overview' ? t('activeLoadArea') : `${t('activeLoadUnit')} (${state.view.toUpperCase()})`;
+      const zb = document.getElementById('sidebarZoneBadge');
+      zb.textContent = nowWbp ? t('zoneWbp') : t('zoneLwbp');
+      zb.className = nowWbp
+        ? 'mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-fs-yellow/20 text-fs-yellow inline-block'
+        : 'mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint inline-block';
       document.getElementById('currentTariffBanner').innerHTML = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${nowWbp ? 'bg-fs-yellow text-slate-950' : 'bg-fs-mint text-slate-950'}">${nowWbp ? 'WBP' : 'LWBP'}</span> LWBP: <strong>Rp ${fmt(state.tariffLWBP, 2)}</strong> • WBP: <strong>Rp ${fmt(state.tariffWBP, 2)}</strong>`;
 
       const keys = state.view === 'overview' ? ['utility', 'beverage', 'packaging'] : [state.view];
@@ -972,7 +1079,8 @@
       document.getElementById('billingSummaryTotal').textContent = `Rp ${fmtInt(runCost)}`;
       document.getElementById('billingSummaryLwbp').textContent = `${fmtInt(totLwbpKwh)} kWh`;
       document.getElementById('billingSummaryWbp').textContent = `${fmtInt(totWbpKwh)} kWh`;
-      document.getElementById('billingSummaryDays').textContent = `${bRows.length} / ${state.billingLedger?.daysInMonth || 30} Hari`;
+      document.getElementById('billingSummaryDays').textContent = `${bRows.length} / ${state.billingLedger?.daysInMonth || 30} ${t('daysUnit')}`;
+      document.getElementById('heroBillingPeriod').textContent = `${bRows.length}/${state.billingLedger?.daysInMonth || 30} ${t('daysShort')}`;
       document.getElementById('billingLogBody').innerHTML = bRows.map(r => `<tr><td class="py-2 px-3 font-semibold text-white">${r.label}</td><td class="py-2 px-3 tabular-nums">${fmtInt(r.lk)}</td><td class="py-2 px-3 tabular-nums text-fs-yellow">${fmtInt(r.wk)}</td><td class="py-2 px-3 tabular-nums">${fmtInt(r.lk + r.wk)}</td><td class="py-2 px-3 tabular-nums">Rp ${fmtInt(r.lc)}</td><td class="py-2 px-3 tabular-nums text-fs-yellow">Rp ${fmtInt(r.wc)}</td><td class="py-2 px-3 tabular-nums font-semibold">Rp ${fmtInt(r.dc)}</td><td class="py-2 px-3 tabular-nums font-bold text-fs-mint">Rp ${fmtInt(r.mtd)}</td><td class="py-2 px-3">${r.status}</td></tr>`).join('');
 
       document.getElementById('activeLoadTotal').textContent = `${fmt(inst.kwTot, 1)} kW`;
@@ -1004,8 +1112,15 @@
       document.getElementById('kvaTot').textContent = fmt(inst.kvaTot, 1); document.getElementById('meterFreq').textContent = `${fmt(inst.freq, 2)} Hz`; document.getElementById('pmKvaPct').textContent = `${vaPct}%`;
 
       const ref = state.areas[state.view === 'overview' ? 'utility' : state.view];
-      charts.energyUsage.data.labels = ref.energyByRange[state.range].labels;
-      charts.energyUsage.data.datasets[0].data = ref.energyByRange[state.range].data;
+      const energyLabels = ref.energyByRange[state.range].labels;
+      const energyData = state.view === 'overview'
+        ? energyLabels.map((_, idx) => (state.areas.utility.energyByRange[state.range].data[idx] || 0) + (state.areas.beverage.energyByRange[state.range].data[idx] || 0) + (state.areas.packaging.energyByRange[state.range].data[idx] || 0))
+        : ref.energyByRange[state.range].data;
+      charts.energyUsage.data.labels = energyLabels;
+      charts.energyUsage.data.datasets[0].data = energyData;
+      charts.energyUsage.data.datasets[0].backgroundColor = state.range === 'harian'
+        ? energyLabels.map((_, idx) => isWbpHour(idx) ? '#f9df4b' : '#4ce5c4')
+        : '#4ce5c4';
       charts.energyUsage.update('none');
       charts.ampere.data.labels = ref.labels; charts.ampere.data.datasets[0].data = ref.ampR; charts.ampere.data.datasets[1].data = ref.ampS; charts.ampere.data.datasets[2].data = ref.ampT; charts.ampere.update('none');
       charts.voltageLN.data.labels = ref.labels; charts.voltageLN.data.datasets[0].data = ref.vRN; charts.voltageLN.data.datasets[1].data = ref.vSN; charts.voltageLN.data.datasets[2].data = ref.vTN; charts.voltageLN.update('none');
@@ -1030,7 +1145,7 @@
       const dot = document.getElementById('liveDot');
       const btn = document.getElementById('toggleLiveBtn');
       const sb = document.getElementById('sidebarStatusPill');
-      lbl.textContent = connected ? 'ESP32: ONLINE' : 'MENUNGGU FIREBASE';
+      lbl.textContent = connected ? 'ESP32: ONLINE' : t('waitingFb');
       dot.className = connected ? 'w-2 h-2 rounded-full bg-fs-mint pulse-mint' : 'w-2 h-2 rounded-full bg-amber-300';
       btn.className = connected
         ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-fs-mint/15 text-fs-mint border border-fs-mint/35 transition'
@@ -1126,7 +1241,7 @@
       if (window.lucide) lucide.createIcons();
       initData();
       initCharts();
-      updateLiveClock();
+      applyLanguage();
       setInterval(updateLiveClock, 1000);
       updateConnUI(false);
       renderAll();
@@ -1142,6 +1257,15 @@
         state.range = btn.dataset.range;
         document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.range === state.range));
         renderAll();
+        showToast(`${t('rangeLabels')[state.range] || state.range}`);
+      }));
+
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem('hci_energy_lang', state.lang);
+        applyLanguage();
+        renderAll();
+        showToast(t('langSwitched'));
       }));
 
       document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => {
