@@ -3,30 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Electrical Dashboard — PT. Hon Chuan Indonesia | Surabaya Plant</title>
+  <title>Energy Dashboard — PT. Hon Chuan Indonesia | Surabaya Plant</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Firebase SDK (Compat) untuk ESP32 -> Firebase Realtime Database -> Web App -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif']
-          },
+          fontFamily: { sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'] },
           colors: {
             fs: {
               sidebar: '#131632',
               card: '#1b2749',
-              cardHover: '#202e54',
-              border: 'rgba(148, 163, 184, 0.14)',
               mint: '#4ce5c4',
               yellow: '#f9df4b',
               coral: '#e6436e',
-              purple: '#9326c9',
-              muted: '#94a7c8',
-              indigoFill: '#2f4584'
+              purple: '#9326c9'
             }
           }
         }
@@ -43,27 +40,17 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-
-    .fs-sidebar {
-      background: #131632;
-      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
-    }
-
+    .fs-sidebar { background: #131632; box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35); }
     .fs-card {
       background: rgba(27, 39, 73, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: 6px;
       box-shadow: 0 12px 30px rgba(6, 11, 28, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .fs-card:hover {
-      border-color: rgba(76, 229, 196, 0.28);
-    }
-
     .fs-card-header {
-      padding: 0.95rem 1.25rem;
+      padding: 0.9rem 1.2rem;
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -73,42 +60,30 @@
       justify-content: space-between;
       gap: 0.5rem;
     }
-
     .nav-btn {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 0.85rem;
-      padding: 0.82rem 1.25rem;
+      gap: 0.8rem;
+      padding: 0.75rem 1.2rem;
       width: 100%;
       text-align: left;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 500;
       color: #8f9dc2;
       transition: all 0.16s ease;
       cursor: pointer;
     }
-    .nav-btn:hover {
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.04);
-    }
-    .nav-btn.active {
-      color: #ffffff;
-      font-weight: 600;
-      background: rgba(76, 229, 196, 0.08);
-    }
+    .nav-btn:hover { color: #e2e8f0; background: rgba(255, 255, 255, 0.04); }
+    .nav-btn.active { color: #ffffff; font-weight: 600; background: rgba(76, 229, 196, 0.08); }
     .nav-btn.active::after {
       content: '';
       position: absolute;
-      right: 0;
-      top: 16%;
-      height: 68%;
-      width: 3px;
+      right: 0; top: 16%; height: 68%; width: 3px;
       background: #4ce5c4;
       border-radius: 2px 0 0 2px;
       box-shadow: 0 0 10px rgba(76, 229, 196, 0.7);
     }
-
     .pill-switch {
       background: rgba(15, 23, 42, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -118,62 +93,43 @@
       gap: 2px;
     }
     .pill-btn {
-      padding: 0.42rem 1.2rem;
+      padding: 0.4rem 1.1rem;
       border-radius: 9999px;
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #cbd5e1;
-      transition: all 0.16s ease;
       cursor: pointer;
     }
-    .pill-btn:hover { color: #ffffff; }
-    .pill-btn.active {
-      background: #131632;
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    .pulse-mint {
-      animation: pulse-mint 1.9s infinite;
-    }
+    .pill-btn.active { background: #131632; color: #ffffff; }
+    .pulse-mint { animation: pulse-mint 1.9s infinite; }
     @keyframes pulse-mint {
       0% { box-shadow: 0 0 0 0 rgba(76, 229, 196, 0.65); }
       70% { box-shadow: 0 0 0 7px rgba(76, 229, 196, 0); }
       100% { box-shadow: 0 0 0 0 rgba(76, 229, 196, 0); }
     }
-
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
-      .fs-card { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-    }
   </style>
 </head>
 <body class="antialiased">
-  <!-- Mobile Drawer Overlay -->
   <div id="drawerOverlay" class="fixed inset-0 z-30 bg-black/55 backdrop-blur-sm hidden lg:hidden"></div>
 
   <div class="flex min-h-screen">
-    <!-- Left Midnight Indigo Sidebar (Fusion Smart Aesthetic) -->
-    <aside id="sidebar" class="no-print fs-sidebar fixed inset-y-0 left-0 z-40 w-60 -translate-x-full lg:translate-x-0 lg:static flex flex-col transition-transform duration-200 shrink-0">
-      <div class="px-5 pt-7 pb-6 border-b border-white/5 text-center relative">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fs-sidebar fixed inset-y-0 left-0 z-40 w-60 -translate-x-full lg:translate-x-0 lg:static flex flex-col transition-transform duration-200 shrink-0">
+      <div class="px-5 pt-6 pb-5 border-b border-white/5 text-center relative">
         <button id="closeDrawerBtn" class="lg:hidden absolute right-3 top-3 p-1.5 text-slate-400 hover:text-white" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        <div class="text-lg font-extrabold tracking-widest text-white leading-tight">
-          PT. HON <span class="text-fs-mint">CHUAN</span>
-        </div>
+        <div class="text-lg font-extrabold tracking-widest text-white">PT. HON <span class="text-fs-mint">CHUAN</span></div>
         <div class="text-[11px] font-semibold tracking-[0.2em] text-slate-400 mt-1">SURABAYA PLANT</div>
-        <div class="text-[10px] font-bold tracking-[0.28em] text-fs-coral mt-2 uppercase">Energy IoT</div>
+        <div class="text-[10px] font-bold tracking-[0.28em] text-fs-coral mt-1.5 uppercase">Energy IoT</div>
       </div>
 
-      <nav class="flex-1 py-4 space-y-1 overflow-y-auto scrollbar-thin">
+      <nav class="flex-1 py-3 space-y-0.5 overflow-y-auto scrollbar-thin">
         <button class="nav-btn active" data-view="overview">
           <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navOverview">Menu Utama</span>
@@ -191,8 +147,31 @@
           <span>Packaging</span>
         </button>
 
-        <div class="mx-5 my-4 border-t border-white/10"></div>
+        <div class="mx-5 my-2.5 border-t border-white/10"></div>
 
+        <button class="nav-btn" data-view="steam">
+          <i data-lucide="flame" class="w-4 h-4 shrink-0 text-amber-300"></i>
+          <span data-i18n="navSteam">Trend Steam</span>
+        </button>
+        <button class="nav-btn" data-view="lp_compressor">
+          <i data-lucide="wind" class="w-4 h-4 shrink-0 text-sky-300"></i>
+          <span data-i18n="navLpComp">Trend LP Compressor</span>
+        </button>
+        <button class="nav-btn" data-view="hp_compressor_1">
+          <i data-lucide="gauge" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+          <span data-i18n="navHpComp1">Trend HP Compressor 1</span>
+        </button>
+        <button class="nav-btn" data-view="hp_compressor_2">
+          <i data-lucide="gauge" class="w-4 h-4 shrink-0 text-purple-300"></i>
+          <span data-i18n="navHpComp2">Trend HP Compressor 2</span>
+        </button>
+
+        <div class="mx-5 my-2.5 border-t border-white/10"></div>
+
+        <button id="openFirebaseBtn" class="nav-btn">
+          <i data-lucide="wifi" class="w-4 h-4 shrink-0 text-amber-300"></i>
+          <span data-i18n="navFirebase">Koneksi ESP32 / Firebase</span>
+        </button>
         <button id="openTariffBtn" class="nav-btn">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="navTariff">Tarif LWBP / WBP</span>
@@ -214,9 +193,9 @@
       <div class="p-4 m-3 rounded-lg bg-white/5 border border-white/10">
         <div class="flex items-center justify-between text-[11px] mb-1">
           <span class="text-slate-400 font-semibold uppercase tracking-wider" data-i18n="sidebarSensor">Sensor</span>
-          <span id="sidebarStatusPill" class="inline-flex items-center gap-1.5 text-fs-mint font-bold">
-            <span class="w-2 h-2 rounded-full bg-fs-mint pulse-mint"></span>
-            LIVE
+          <span id="sidebarStatusPill" class="inline-flex items-center gap-1.5 text-amber-300 font-bold">
+            <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+            OFFLINE
           </span>
         </div>
         <div id="sidebarTimestamp" class="text-xs font-mono text-slate-200">--:--:-- WIB</div>
@@ -226,1059 +205,574 @@
       </div>
     </aside>
 
-    <!-- Main Dashboard Surface -->
+    <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header (Clean Ocean-Teal Open Header) -->
-      <header class="px-5 sm:px-7 pt-5 pb-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <header class="px-5 sm:px-7 pt-5 pb-4 space-y-3">
+        <!-- Row 1: Title + PT. Hon Chuan Indonesia / Surabaya Plant (LEFT) | Gold THC Logo (RIGHT) -->
+        <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
-            <button id="openDrawerBtn" class="lg:hidden p-2 rounded-lg bg-white/10 text-white hover:bg-white/20" aria-label="Buka Menu">
+            <button id="openDrawerBtn" class="lg:hidden p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 shrink-0" aria-label="Buka Menu">
               <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
             <div class="min-w-0">
-              <h1 id="pageTitle" class="text-xl sm:text-[26px] font-bold tracking-tight text-white leading-tight truncate">Electrical Dashboard</h1>
+              <h1 id="pageTitle" class="text-xl sm:text-[26px] font-bold tracking-tight text-white leading-tight truncate">Energy Dashboard</h1>
               <div class="text-xs sm:text-sm font-semibold tracking-wide text-amber-300 leading-snug truncate">PT. Hon Chuan Indonesia</div>
               <div id="pageSubtitle" class="text-[11px] font-medium tracking-[0.14em] uppercase text-sky-100/85 truncate">Surabaya Plant</div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <div id="liveClockWidget" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/35 border border-white/15 shadow-inner shrink-0" title="Waktu lokal perangkat">
-              <i data-lucide="clock" class="w-4 h-4 text-fs-mint shrink-0"></i>
-              <div class="leading-tight">
-                <div class="flex items-baseline gap-1.5">
-                  <span id="liveClockTime" class="text-sm font-bold font-mono tracking-wider text-fs-mint tabular-nums">--:--:--</span>
-                  <span id="liveClockTz" class="text-[10px] font-bold uppercase tracking-wider text-amber-300">--</span>
-                </div>
-                <div id="currentMonthLabel" class="text-[10px] font-medium text-sky-100/80 whitespace-nowrap">Desember 2026</div>
-              </div>
-            </div>
-            <div class="no-print inline-flex items-center rounded-full bg-slate-900/35 border border-white/15 p-0.5 text-[11px] font-bold" role="group" aria-label="Pilih Bahasa">
-              <button id="langIdBtn" class="lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition" data-lang="id">ID</button>
-              <button id="langEnBtn" class="lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition" data-lang="en">EN</button>
-            </div>
-            <button id="toggleLiveBtn" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-fs-mint/15 text-fs-mint border border-fs-mint/35 hover:bg-fs-mint/25 transition">
-              <span id="liveDot" class="w-2 h-2 rounded-full bg-fs-mint pulse-mint"></span>
-              <span id="liveLabel">LIVE: ON</span>
-            </button>
-            <button id="refreshBtn" class="no-print p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition" title="Perbarui Data">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            </button>
-            <button id="downloadImgHeaderBtn" class="no-print p-2 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/35 hover:bg-amber-400/30 transition" title="Download Dashboard PNG">
-              <i data-lucide="camera" class="w-4 h-4"></i>
-            </button>
-            <!-- Logo Hon Chuan Indonesia (Gold Accent) -->
-            <div class="pl-3 ml-1 border-l border-amber-400/35 shrink-0 flex items-center" title="PT. Hon Chuan Indonesia — Surabaya Plant">
-              <img src="data:image/png;base64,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" alt="PT. Hon Chuan Indonesia" class="h-12 sm:h-14 w-auto object-contain block drop-shadow-[0_0_10px_rgba(245,197,66,0.42)]" />
-            </div>
+          <div class="shrink-0 flex items-center pl-3 border-l border-amber-400/35" title="PT. Hon Chuan Indonesia — Surabaya Plant">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 112" class="h-12 sm:h-14 w-auto drop-shadow-[0_0_12px_rgba(245,197,66,0.35)]" role="img" aria-label="THC PT. Hon Chuan Indonesia">
+              <defs>
+                <linearGradient id="thcGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f9df6b" />
+                  <stop offset="50%" stop-color="#e8b830" />
+                  <stop offset="100%" stop-color="#cf9b1f" />
+                </linearGradient>
+              </defs>
+              <!-- Outer notched gold rectangle -->
+              <path fill="url(#thcGold)" d="M58,8 H100 Q102,8 102,11 V14 H118 V11 Q118,8 120,8 H162 Q168,8 168,14 V72 Q168,78 162,78 H120 Q118,78 118,75 V72 H102 V75 Q102,78 100,78 H58 Q52,78 52,72 V14 Q52,8 58,8 Z" />
+              <!-- Inner dark oval cutout -->
+              <ellipse cx="110" cy="43" rx="46" ry="28" fill="#2c3e4c" />
+              <!-- Bold THC lettering inside oval -->
+              <text x="110" y="51" text-anchor="middle" fill="url(#thcGold)" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="29" letter-spacing="1.5">THC</text>
+              <!-- Company name below -->
+              <text x="110" y="100" text-anchor="middle" fill="url(#thcGold)" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="14.5" letter-spacing="0.4">PT. HON CHUAN INDONESIA</text>
+            </svg>
           </div>
         </div>
 
-        <!-- Pill Period Switcher + Active Tariff Strip -->
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Row 2: Clock + Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
+          <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/35 border border-white/15 shrink-0">
+            <i data-lucide="clock" class="w-4 h-4 text-fs-mint shrink-0"></i>
+            <div class="flex items-baseline gap-2 leading-none">
+              <span id="liveClockTime" class="text-sm font-bold font-mono tracking-wider text-fs-mint tabular-nums">--:--:--</span>
+              <span id="liveClockTz" class="text-[10px] font-bold uppercase tracking-wider text-amber-300">--</span>
+              <span class="hidden sm:inline text-white/25">|</span>
+              <span id="currentMonthLabel" class="hidden sm:inline text-[11px] font-medium text-sky-100/85 whitespace-nowrap">--</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex items-center rounded-full bg-slate-900/35 border border-white/15 p-0.5 text-[11px] font-bold">
+              <button class="lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition" data-lang="id">ID</button>
+              <button class="lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition" data-lang="en">EN</button>
+            </div>
+            <button id="toggleLiveBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35 hover:bg-amber-400/25 transition">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span id="liveLabel">MENUNGGU FIREBASE</span>
+            </button>
+            <button id="refreshBtn" class="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition" title="Perbarui">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button id="downloadImgHeaderBtn" class="p-2 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/35 hover:bg-amber-400/30 transition" title="Download PNG">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 3: Electrical-Only Controls -->
+        <div id="electricHeaderControls" class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div class="pill-switch">
             <button class="pill-btn" data-range="harian" data-i18n="rangeDay">24 Jam</button>
             <button class="pill-btn active" data-range="mingguan" data-i18n="rangeMonth">Bulan Ini</button>
             <button class="pill-btn" data-range="bulanan" data-i18n="range30">30 Hari</button>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-[11px] text-sky-50/90 pr-1">
-            <span id="currentTariffBanner" class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/30 border border-white/15">
-              LWBP (22:00–18:00): <strong>Rp 1.035,78/kWh</strong> • WBP (18:00–22:00): <strong>Rp 1.553,67/kWh</strong>
-            </span>
-            <button id="changeTariffInline" class="no-print text-[11px] font-semibold text-fs-mint underline hover:text-white"><span data-i18n="editTariff">Ubah Tarif</span></button>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-sky-50/90">
+            <span id="currentTariffBanner" class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/30 border border-white/15"></span>
+            <button id="changeTariffInline" class="text-[11px] font-semibold text-fs-mint underline hover:text-white"><span data-i18n="editTariff">Ubah Tarif</span></button>
           </div>
         </div>
       </header>
 
-      <!-- Main Grid Content -->
       <main class="flex-1 px-5 sm:px-7 pb-8 space-y-5 max-w-[1620px] w-full">
-        <!-- ROW 1: 3-Column Fusion Smart Hero Bento Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          <!-- Card 1: ESTIMASI TAGIHAN (Donut Mint + Yellow) -->
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span data-i18n="cardBillTitle">Estimasi Tagihan (Bulanan)</span>
-              <span id="heroBillingPeriod" class="text-[10px] font-semibold text-fs-mint tracking-normal">25/31 hr</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col sm:flex-row items-center justify-center gap-5">
-              <div class="relative w-36 h-36 shrink-0">
-                <canvas id="costDonutChart"></canvas>
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-                  <span class="text-[9.5px] uppercase tracking-wider text-slate-400">Total MTD</span>
-                  <span id="heroTotalCost" class="text-[13px] font-extrabold text-white leading-tight tabular-nums mt-0.5">Rp 0</span>
-                </div>
+        <!-- ELECTRICAL VIEW -->
+        <div id="electricalView" class="space-y-5">
+          <!-- Row 1 Hero Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div class="fs-card flex flex-col">
+              <div class="fs-card-header">
+                <span data-i18n="cardBillTitle">Estimasi Tagihan (Bulanan)</span>
+                <span id="heroBillingPeriod" class="text-[10px] font-semibold text-fs-mint">0/30 hr</span>
               </div>
-              <div class="space-y-3 text-[11px] w-full sm:w-auto">
-                <div>
-                  <div class="flex items-center gap-2 whitespace-nowrap">
-                    <span class="w-2.5 h-2.5 rounded-sm bg-fs-mint shrink-0"></span>
-                    <span class="text-slate-300 font-medium">LWBP (22–18)</span>
+              <div class="p-5 flex-1 flex flex-col sm:flex-row items-center justify-center gap-5">
+                <div class="relative w-36 h-36 shrink-0">
+                  <canvas id="costDonutChart"></canvas>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
+                    <span class="text-[9.5px] uppercase tracking-wider text-slate-400">Total MTD</span>
+                    <span id="heroTotalCost" class="text-[13px] font-extrabold text-white tabular-nums mt-0.5">Rp 0</span>
                   </div>
-                  <div id="heroLwbpVal" class="text-xs text-white font-bold tabular-nums pl-4 mt-0.5">Rp 0</div>
+                </div>
+                <div class="space-y-3 text-[11px]">
+                  <div>
+                    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-fs-mint"></span><span class="text-slate-300">LWBP (22–18)</span></div>
+                    <div id="heroLwbpVal" class="text-xs text-white font-bold tabular-nums pl-4 mt-0.5">Rp 0</div>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-fs-yellow"></span><span class="text-slate-300">WBP (18–22)</span></div>
+                    <div id="heroWbpVal" class="text-xs text-white font-bold tabular-nums pl-4 mt-0.5">Rp 0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fs-card flex flex-col">
+              <div class="fs-card-header">
+                <span data-i18n="cardChangeTitle">Perubahan Tagihan</span>
+                <span class="text-[10px] text-slate-400" data-i18n="vsLastMonth">vs Bulan Lalu</span>
+              </div>
+              <div class="p-5 flex-1 flex items-center justify-between gap-4">
+                <div class="relative h-44 flex-1 min-w-0"><canvas id="changeCostChart"></canvas></div>
+                <div class="text-center shrink-0">
+                  <div id="costDeltaArrow" class="text-2xl font-extrabold text-fs-mint leading-none">—</div>
+                  <div id="costDeltaPct" class="text-2xl font-extrabold text-fs-mint tabular-nums mt-1">0.0%</div>
+                  <div id="costDeltaLabel" class="text-[10px] font-semibold uppercase text-slate-300 mt-1">Proyeksi</div>
+                  <div id="prevMonthCostLbl" class="text-[10px] text-slate-400 mt-2">Lalu: Rp 0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fs-card flex flex-col md:col-span-2 xl:col-span-1">
+              <div class="fs-card-header">
+                <span data-i18n="cardUsageEstTitle">Usage Estimate (kWh)</span>
+                <span class="text-[10px] text-slate-400">Cut-Off 24:00</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-slate-300">Till Now: <strong id="usageTillNow" class="text-white tabular-nums">0 kWh</strong></span>
+                  <span class="text-slate-300">Predicted: <strong id="usagePredicted" class="text-fs-mint tabular-nums">0 kWh</strong></span>
+                </div>
+                <div class="relative h-44 flex-1"><canvas id="usageEstimateChart"></canvas></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Row 2 Secondary Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div class="fs-card flex flex-col">
+              <div class="fs-card-header">
+                <span id="activeLoadTitle">Beban Aktif per Area (kW)</span>
+                <span id="activeLoadTotal" class="text-[11px] font-bold text-fs-mint tabular-nums">0 kW</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-center">
+                <div class="relative h-48"><canvas id="activeLoadChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="fs-card flex flex-col">
+              <div class="fs-card-header">
+                <span>Cos φ (Power Factor)</span>
+                <span id="heroFreqBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">0.00 Hz</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col items-center justify-center">
+                <div class="relative w-44 h-44">
+                  <canvas id="cosqGaugeChart"></canvas>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span id="heroCosqVal" class="text-3xl font-extrabold text-white tabular-nums">0.000</span>
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400">Avg Cos φ</span>
+                    <span id="heroVaPct" class="text-[10px] font-semibold text-fs-mint mt-1">VA Usage 0%</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 w-full mt-2 text-center text-[11px]">
+                  <div class="py-1 px-2 rounded bg-white/5 border border-white/10"><span class="text-fs-mint font-bold">R:</span> <span id="pfR" class="tabular-nums">0.000</span></div>
+                  <div class="py-1 px-2 rounded bg-white/5 border border-white/10"><span class="text-fs-yellow font-bold">S:</span> <span id="pfS" class="tabular-nums">0.000</span></div>
+                  <div class="py-1 px-2 rounded bg-white/5 border border-white/10"><span class="text-fs-coral font-bold">T:</span> <span id="pfT" class="tabular-nums">0.000</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fs-card flex flex-col md:col-span-2 xl:col-span-1">
+              <div class="fs-card-header">
+                <span data-i18n="cardMixTitle">Distribusi Energi & Emisi</span>
+                <span id="heroKvarhBadge" class="text-[10px] font-semibold text-fs-yellow tabular-nums">0 kVARh</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span>LWBP (22:00–18:00)</span><span id="barLwbpText" class="font-bold tabular-nums">0 kWh</span></div>
+                  <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden"><div id="barLwbpFill" class="h-full bg-fs-mint" style="width:0%"></div></div>
                 </div>
                 <div>
-                  <div class="flex items-center gap-2 whitespace-nowrap">
-                    <span class="w-2.5 h-2.5 rounded-sm bg-fs-yellow shrink-0"></span>
-                    <span class="text-slate-300 font-medium">WBP (18–22)</span>
-                  </div>
-                  <div id="heroWbpVal" class="text-xs text-white font-bold tabular-nums pl-4 mt-0.5">Rp 0</div>
+                  <div class="flex justify-between text-xs mb-1.5"><span>WBP (18:00–22:00)</span><span id="barWbpText" class="font-bold tabular-nums">0 kWh</span></div>
+                  <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden"><div id="barWbpFill" class="h-full bg-fs-yellow" style="width:0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5"><span data-i18n="co2Label">Emisi CO₂ (0,85/kWh)</span><span id="barCo2Text" class="font-bold tabular-nums">0 kg</span></div>
+                  <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden"><div id="barCo2Fill" class="h-full bg-fs-coral" style="width:0%"></div></div>
+                  <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>Till Date</span><span id="barCo2Pred">Predicted: 0 kg CO₂</span></div>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <!-- Card 2: CHANGE IN COST (2 Comparison Bars + Coral Delta) -->
-          <div class="fs-card flex flex-col">
+          <!-- Power Meter Live (Half-Doughnut Gauges) -->
+          <section class="fs-card">
             <div class="fs-card-header">
-              <span data-i18n="cardChangeTitle">Perubahan Tagihan</span>
-              <span class="text-[10px] text-slate-400 tracking-normal" data-i18n="vsLastMonth">vs Bulan Lalu</span>
+              <span id="powerMeterTitle">Power Meter Live — Kubikel 20 kV (Plant Total)</span>
+              <span id="pmFreqPill" class="text-[11px] font-bold text-fs-mint tabular-nums">0.00 Hz</span>
             </div>
-            <div class="p-5 flex-1 flex items-center justify-between gap-4">
-              <div class="relative h-44 flex-1 min-w-0">
-                <canvas id="changeCostChart"></canvas>
-              </div>
-              <div class="text-center shrink-0 pr-1">
-                <div id="costDeltaArrow" class="text-2xl font-extrabold text-fs-coral leading-none">▲</div>
-                <div id="costDeltaPct" class="text-2xl font-extrabold text-fs-coral tabular-nums mt-1">0.0%</div>
-                <div id="costDeltaLabel" class="text-[10px] font-semibold tracking-wider uppercase text-slate-300 mt-1">Proyeksi Naik</div>
-                <div id="prevMonthCostLbl" class="text-[10px] text-slate-400 mt-2">Lalu: Rp 0</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 3: USAGE ESTIMATE (Split Coral Till-Now / Indigo Predicted Area Chart) -->
-          <div class="fs-card flex flex-col md:col-span-2 xl:col-span-1">
-            <div class="fs-card-header">
-              <span data-i18n="cardUsageEstTitle">Usage Estimate (kWh)</span>
-              <span class="text-[10px] text-slate-400 tracking-normal">Cut-Off 24:00</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
-                <span class="text-slate-300">Till Now: <strong id="usageTillNow" class="text-white tabular-nums">0 kWh</strong></span>
-                <span class="text-slate-300">Predicted: <strong id="usagePredicted" class="text-fs-mint tabular-nums">0 kWh</strong></span>
-              </div>
-              <div class="relative h-44 flex-1">
-                <canvas id="usageEstimateChart"></canvas>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ROW 2: 3-Column Fusion Smart Secondary Bento Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          <!-- Card 4: ACTIVE AREAS / EQUIPMENT (Purple Horizontal Bars) -->
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span id="activeLoadTitle">Beban Aktif per Area (kW)</span>
-              <span id="activeLoadTotal" class="text-[11px] font-bold text-fs-mint tabular-nums">0 kW</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-center">
-              <div class="relative h-48">
-                <canvas id="activeLoadChart"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 5: COS Q & POWER QUALITY GAUGE (Energy Intensity Style) -->
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span>Cos φ (Power Factor)</span>
-              <span id="heroFreqBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">50.00 Hz</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col items-center justify-center">
-              <div class="relative w-44 h-44">
-                <canvas id="cosqGaugeChart"></canvas>
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span id="heroCosqVal" class="text-3xl font-extrabold text-white tabular-nums">0.900</span>
-                  <span class="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">Avg Cos φ</span>
-                  <span id="heroVaPct" class="text-[10px] font-semibold text-fs-mint mt-1">VA Usage 0%</span>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 text-xs">
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Voltage L–N (MV)</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeLN"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="pmAvgLN" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">kV Avg</div></div></div>
+                <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
+                  <div><div class="text-fs-mint font-bold">R-N</div><div id="vRN">0.0</div></div>
+                  <div><div class="text-fs-yellow font-bold">S-N</div><div id="vSN">0.0</div></div>
+                  <div><div class="text-fs-coral font-bold">T-N</div><div id="vTN">0.0</div></div>
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-2 w-full mt-2 text-center text-[11px]">
-                <div class="py-1 px-2 rounded bg-white/5 border border-white/10">
-                  <span class="text-fs-mint font-bold">R:</span> <span id="pfR" class="tabular-nums font-semibold">0.000</span>
-                </div>
-                <div class="py-1 px-2 rounded bg-white/5 border border-white/10">
-                  <span class="text-fs-yellow font-bold">S:</span> <span id="pfS" class="tabular-nums font-semibold">0.000</span>
-                </div>
-                <div class="py-1 px-2 rounded bg-white/5 border border-white/10">
-                  <span class="text-fs-coral font-bold">T:</span> <span id="pfT" class="tabular-nums font-semibold">0.000</span>
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Voltage L–L (20 kV)</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeLL"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="pmAvgLL" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">kV Avg</div></div></div>
+                <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
+                  <div><div class="text-fs-mint font-bold">R-S</div><div id="vRS">0.0</div></div>
+                  <div><div class="text-fs-yellow font-bold">S-T</div><div id="vST">0.0</div></div>
+                  <div><div class="text-fs-coral font-bold">R-T</div><div id="vRT">0.0</div></div>
                 </div>
               </div>
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Current (A)</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeAmp"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="iAvg" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">Ampere Avg</div></div></div>
+                <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
+                  <div><div class="text-fs-mint font-bold">R</div><div id="iR">0.0</div></div>
+                  <div><div class="text-fs-yellow font-bold">S</div><div id="iS">0.0</div></div>
+                  <div><div class="text-fs-coral font-bold">T</div><div id="iT">0.0</div></div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Active Power</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeKW"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="kwTot" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">kW Total</div></div></div>
+                <div class="w-full flex justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums"><span>R/S: <strong id="kwRS">0/0</strong></span><span>T: <strong id="kwT">0</strong></span></div>
+              </div>
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Reactive (kVAr)</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeKVAr"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="kvarTot" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">kVAr Total</div></div></div>
+                <div class="w-full flex justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums"><span>R/S: <strong id="kvarRS">0/0</strong></span><span>T: <strong id="kvarT">0</strong></span></div>
+              </div>
+              <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
+                <div class="text-[10px] font-semibold uppercase text-slate-300 mb-1">Apparent (kVA)</div>
+                <div class="relative w-32 h-20"><canvas id="pmGaugeKVA"></canvas><div class="absolute inset-x-0 bottom-0 text-center leading-tight"><div id="kvaTot" class="text-base font-extrabold tabular-nums">0.0</div><div class="text-[9.5px] text-slate-400">kVA Total</div></div></div>
+                <div class="w-full flex justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums"><span id="meterFreq" class="text-fs-mint">0.00 Hz</span><span id="pmKvaPct" class="text-amber-300">0%</span></div>
+              </div>
             </div>
-          </div>
+          </section>
 
-          <!-- Card 6: LWBP/WBP PROGRESS & EMISSION (Carbon Footprint Style) -->
-          <div class="fs-card flex flex-col md:col-span-2 xl:col-span-1">
-            <div class="fs-card-header">
-              <span data-i18n="cardMixTitle">Distribusi Energi & Emisi</span>
-              <span id="heroKvarhBadge" class="text-[10px] font-semibold text-fs-yellow tabular-nums">0 kVARh</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="text-slate-300 font-medium">LWBP (22:00–18:00)</span>
-                  <span id="barLwbpText" class="text-white font-bold tabular-nums">0 kWh</span>
-                </div>
-                <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden">
-                  <div id="barLwbpFill" class="h-full bg-fs-mint transition-all duration-500" style="width: 75%"></div>
-                </div>
-              </div>
+          <!-- Core Charts -->
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="fs-card"><div class="fs-card-header"><span data-i18n="chartEnergy">Grafik Pemakaian Energi (kWh)</span><span id="energyBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">0 kWh</span></div><div class="p-4 h-64"><canvas id="energyUsageChart"></canvas></div></div>
+            <div class="fs-card"><div class="fs-card-header"><span data-i18n="chartAmpere">Grafik Arus / Ampere (A) — MV</span><span id="ampBadge" class="text-[11px] font-bold text-fs-yellow tabular-nums">Avg 0 A</span></div><div class="p-4 h-64"><canvas id="ampereChart"></canvas></div></div>
+            <div class="fs-card"><div class="fs-card-header"><span data-i18n="chartVln">Grafik Voltase Phase–Netral (L–N) [V]</span><span id="vlnBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">Avg 0 V</span></div><div class="p-4 h-64"><canvas id="voltageLNChart"></canvas></div></div>
+            <div class="fs-card"><div class="fs-card-header"><span data-i18n="chartCosq">Grafik Cos φ (Power Factor)</span><span id="cosqBadge" class="text-[11px] font-bold text-fs-coral tabular-nums">Cos φ 0.000</span></div><div class="p-4 h-64"><canvas id="cosqChart"></canvas></div></div>
+          </section>
 
-              <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="text-slate-300 font-medium">WBP (18:00–22:00)</span>
-                  <span id="barWbpText" class="text-white font-bold tabular-nums">0 kWh</span>
-                </div>
-                <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden">
-                  <div id="barWbpFill" class="h-full bg-fs-yellow transition-all duration-500" style="width: 25%"></div>
-                </div>
-              </div>
+          <!-- Voltage 3 Phase L-L Stacked -->
+          <section class="fs-card">
+            <div class="fs-card-header"><span data-i18n="chartVll">Grafik Voltase 3 Phase (L–L) — Kubikel 20 kV</span><span class="text-[10px] text-slate-400">R–S • S–T • R–T (Volt)</span></div>
+            <div class="p-4 space-y-4">
+              <div class="p-3 rounded bg-white/5 border border-white/10"><div class="flex justify-between text-xs font-bold mb-1"><span>Phase R–S (V)</span><span id="liveRS" class="text-fs-mint tabular-nums">0.0 V</span></div><div class="h-32"><canvas id="voltageRSChart"></canvas></div></div>
+              <div class="p-3 rounded bg-white/5 border border-white/10"><div class="flex justify-between text-xs font-bold mb-1"><span>Phase S–T (V)</span><span id="liveST" class="text-fs-yellow tabular-nums">0.0 V</span></div><div class="h-32"><canvas id="voltageSTChart"></canvas></div></div>
+              <div class="p-3 rounded bg-white/5 border border-white/10"><div class="flex justify-between text-xs font-bold mb-1"><span>Phase R–T (V)</span><span id="liveRT" class="text-fs-coral tabular-nums">0.0 V</span></div><div class="h-32"><canvas id="voltageRTChart"></canvas></div></div>
+            </div>
+          </section>
 
-              <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="text-slate-300 font-medium" data-i18n="co2Label">Emisi CO₂ (0,85/kWh)</span>
-                  <span id="barCo2Text" class="text-white font-bold tabular-nums">0 kg</span>
-                </div>
-                <div class="w-full h-3 rounded-sm bg-slate-700/60 overflow-hidden">
-                  <div id="barCo2Fill" class="h-full bg-fs-coral transition-all duration-500" style="width: 65%"></div>
-                </div>
-                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
-                  <span>Till Date</span>
-                  <span id="barCo2Pred">Predicted: 0 kg CO₂</span>
-                </div>
+          <!-- Daily Billing Log -->
+          <section id="billingSection" class="fs-card">
+            <div class="fs-card-header flex-wrap">
+              <div class="flex items-center gap-2"><span data-i18n="billingLogTitle">Log Estimasi Tagihan per Hari</span><span id="billingMonthBadge" class="text-[10px] px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint font-bold">Cut-Off 24:00 WIB</span></div>
+              <button id="exportBillingCsvBtn" class="px-3 py-1 rounded text-[11px] font-bold bg-fs-mint text-slate-950 hover:bg-teal-300">Ekspor CSV Tagihan</button>
+            </div>
+            <div class="p-4 space-y-4">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-3 rounded bg-white/5 border border-white/10"><div class="text-[10px] uppercase text-slate-400">Akumulasi MTD</div><div id="billingSummaryTotal" class="text-base font-extrabold text-fs-mint tabular-nums mt-0.5">Rp 0</div></div>
+                <div class="p-3 rounded bg-white/5 border border-white/10"><div class="text-[10px] uppercase text-slate-400">Total kWh LWBP</div><div id="billingSummaryLwbp" class="text-base font-extrabold tabular-nums mt-0.5">0 kWh</div></div>
+                <div class="p-3 rounded bg-white/5 border border-white/10"><div class="text-[10px] uppercase text-slate-400">Total kWh WBP</div><div id="billingSummaryWbp" class="text-base font-extrabold text-fs-yellow tabular-nums mt-0.5">0 kWh</div></div>
+                <div class="p-3 rounded bg-white/5 border border-white/10"><div class="text-[10px] uppercase text-slate-400">Hari Terakumulasi</div><div id="billingSummaryDays" class="text-base font-extrabold tabular-nums mt-0.5">0 / 30 Hari</div></div>
+              </div>
+              <div class="overflow-x-auto scrollbar-thin max-h-72 border border-white/10 rounded">
+                <table class="w-full text-left text-xs whitespace-nowrap">
+                  <thead class="sticky top-0 bg-[#131a34] text-slate-400 uppercase border-b border-white/10">
+                    <tr><th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">kWh LWBP</th><th class="py-2 px-3">kWh WBP</th><th class="py-2 px-3">Total kWh</th><th class="py-2 px-3">Biaya LWBP</th><th class="py-2 px-3">Biaya WBP</th><th class="py-2 px-3">Tagihan Harian</th><th class="py-2 px-3">Akumulasi MTD</th><th class="py-2 px-3">Status</th></tr>
+                  </thead>
+                  <tbody id="billingLogBody" class="divide-y divide-white/5 text-slate-200"></tbody>
+                </table>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- POWER METER LIVE (Half-Doughnut Gauge Charts) -->
-        <section class="fs-card">
-          <div class="fs-card-header">
-            <span id="powerMeterTitle">Power Meter Live — Plant Total</span>
-            <span id="pmFreqPill" class="text-[11px] font-bold text-fs-mint tabular-nums">50.00 Hz</span>
-          </div>
-          <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 text-xs">
-            <!-- 1. Voltage L-N Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Voltage L–N</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeLN"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="pmAvgLN" class="text-base font-extrabold text-white tabular-nums">220.0</span>
-                  <span class="text-[9.5px] text-slate-400">Volt Avg</span>
-                </div>
-              </div>
-              <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <div><div class="text-fs-mint font-bold">R-N</div><div id="vRN" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-yellow font-bold">S-N</div><div id="vSN" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-coral font-bold">T-N</div><div id="vTN" class="font-semibold">0.0</div></div>
-              </div>
+          <!-- Sensor Log Table -->
+          <section class="fs-card">
+            <div class="fs-card-header flex-wrap">
+              <span data-i18n="sensorLogTitle">Log Data Sensor Terbaru</span>
+              <button id="exportTableBtn" class="px-3 py-1 rounded text-[11px] font-bold bg-fs-purple text-white hover:bg-purple-500">Ekspor CSV</button>
             </div>
-
-            <!-- 2. Voltage 3 Phase L-L Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Voltage 3 Phase (L–L)</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeLL"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="pmAvgLL" class="text-base font-extrabold text-white tabular-nums">380.0</span>
-                  <span class="text-[9.5px] text-slate-400">Volt Avg</span>
-                </div>
-              </div>
-              <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <div><div class="text-fs-mint font-bold">R-S</div><div id="vRS" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-yellow font-bold">S-T</div><div id="vST" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-coral font-bold">R-T</div><div id="vRT" class="font-semibold">0.0</div></div>
-              </div>
-            </div>
-
-            <!-- 3. Current / Ampere Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Current (Ampere)</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeAmp"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="iAvg" class="text-base font-extrabold text-white tabular-nums">0.0</span>
-                  <span class="text-[9.5px] text-slate-400">Ampere Avg</span>
-                </div>
-              </div>
-              <div class="w-full grid grid-cols-3 gap-1 text-center text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <div><div class="text-fs-mint font-bold">R</div><div id="iR" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-yellow font-bold">S</div><div id="iS" class="font-semibold">0.0</div></div>
-                <div><div class="text-fs-coral font-bold">T</div><div id="iT" class="font-semibold">0.0</div></div>
-              </div>
-            </div>
-
-            <!-- 4. Active Power (kW) Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Active Power (kW)</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeKW"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="kwTot" class="text-base font-extrabold text-white tabular-nums">0.0</span>
-                  <span class="text-[9.5px] text-slate-400">kW Total</span>
-                </div>
-              </div>
-              <div class="w-full flex items-center justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <span class="text-slate-400">R/S: <strong id="kwRS" class="text-slate-200">0 / 0</strong></span>
-                <span class="text-slate-400">T: <strong id="kwT" class="text-slate-200">0</strong></span>
-              </div>
-            </div>
-
-            <!-- 5. Reactive Power (kVAr) Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Reactive (kVAr)</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeKVAr"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="kvarTot" class="text-base font-extrabold text-white tabular-nums">0.0</span>
-                  <span class="text-[9.5px] text-slate-400">kVAr Total</span>
-                </div>
-              </div>
-              <div class="w-full flex items-center justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <span class="text-slate-400">R/S: <strong id="kvarRS" class="text-slate-200">0 / 0</strong></span>
-                <span class="text-slate-400">T: <strong id="kvarT" class="text-slate-200">0</strong></span>
-              </div>
-            </div>
-
-            <!-- 6. Apparent Power (kVA) Half-Doughnut -->
-            <div class="p-3.5 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1">Apparent (kVA)</div>
-              <div class="relative w-32 h-20">
-                <canvas id="pmGaugeKVA"></canvas>
-                <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none leading-tight">
-                  <span id="kvaTot" class="text-base font-extrabold text-white tabular-nums">0.0</span>
-                  <span class="text-[9.5px] text-slate-400">kVA Total</span>
-                </div>
-              </div>
-              <div class="w-full flex items-center justify-between text-[10px] mt-2 pt-2 border-t border-white/10 tabular-nums">
-                <span class="text-slate-400">Freq: <strong id="meterFreq" class="text-fs-mint">50.00 Hz</strong></span>
-                <span class="text-slate-400"><strong id="pmKvaPct" class="text-amber-300">0%</strong></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- CORE ELECTRICAL CHARTS (Energi, Ampere, Voltase L-N, Cos Q) -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span data-i18n="chartEnergy">Grafik Pemakaian Energi (kWh)</span>
-              <span id="energyBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">0 kWh</span>
-            </div>
-            <div class="p-4">
-              <div class="relative h-60"><canvas id="energyUsageChart"></canvas></div>
-            </div>
-          </div>
-
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span data-i18n="chartAmpere">Grafik Arus / Ampere (A)</span>
-              <span id="ampBadge" class="text-[11px] font-bold text-fs-yellow tabular-nums">Avg 0 A</span>
-            </div>
-            <div class="p-4">
-              <div class="relative h-60"><canvas id="ampereChart"></canvas></div>
-            </div>
-          </div>
-
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span data-i18n="chartVln">Grafik Voltase Phase–Netral (L–N)</span>
-              <span id="vlnBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">Avg 220 V</span>
-            </div>
-            <div class="p-4">
-              <div class="relative h-60"><canvas id="voltageLNChart"></canvas></div>
-            </div>
-          </div>
-
-          <div class="fs-card flex flex-col">
-            <div class="fs-card-header">
-              <span data-i18n="chartCosq">Grafik Cos φ (Power Factor)</span>
-              <span id="cosqBadge" class="text-[11px] font-bold text-fs-coral tabular-nums">Cos φ 0.90</span>
-            </div>
-            <div class="p-4">
-              <div class="relative h-60"><canvas id="cosqChart"></canvas></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VOLTASE 3 PHASE (L-L) — Stacked Vertically into 3 Separate Cards -->
-        <section class="fs-card">
-          <div class="fs-card-header">
-            <span data-i18n="chartVll">Grafik Voltase 3 Phase / Line-to-Line (L–L)</span>
-            <span class="text-[10px] text-slate-400 tracking-normal normal-case"><span data-i18n="chartVllSub">Dipisah vertikal per fase (R–S, S–T, R–T)</span></span>
-          </div>
-          <div class="p-4 space-y-4">
-            <div class="p-3.5 rounded bg-white/5 border border-white/10">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2 text-xs font-bold text-white">
-                  <span class="w-2.5 h-2.5 rounded-full bg-fs-mint"></span> <span data-i18n="phaseRS">Voltase Phase R–S (V)</span>
-                </div>
-                <span id="liveRS" class="text-sm font-bold text-fs-mint tabular-nums">380.0 V</span>
-              </div>
-              <div class="relative h-36"><canvas id="voltageRSChart"></canvas></div>
-            </div>
-
-            <div class="p-3.5 rounded bg-white/5 border border-white/10">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2 text-xs font-bold text-white">
-                  <span class="w-2.5 h-2.5 rounded-full bg-fs-yellow"></span> <span data-i18n="phaseST">Voltase Phase S–T (V)</span>
-                </div>
-                <span id="liveST" class="text-sm font-bold text-fs-yellow tabular-nums">380.0 V</span>
-              </div>
-              <div class="relative h-36"><canvas id="voltageSTChart"></canvas></div>
-            </div>
-
-            <div class="p-3.5 rounded bg-white/5 border border-white/10">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2 text-xs font-bold text-white">
-                  <span class="w-2.5 h-2.5 rounded-full bg-fs-coral"></span> <span data-i18n="phaseRT">Voltase Phase R–T (V)</span>
-                </div>
-                <span id="liveRT" class="text-sm font-bold text-fs-coral tabular-nums">380.0 V</span>
-              </div>
-              <div class="relative h-36"><canvas id="voltageRTChart"></canvas></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- LOG ESTIMASI TAGIHAN PER HARI (MTD • Cut-Off 24:00 WIB) -->
-        <section id="billingSection" class="fs-card">
-          <div class="fs-card-header flex-wrap">
-            <div class="flex items-center gap-2">
-              <span data-i18n="billingLogTitle">Log Estimasi Tagihan per Hari</span>
-              <span id="billingMonthBadge" class="text-[10px] px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint font-bold tracking-normal normal-case">Cut-Off 24:00 WIB</span>
-            </div>
-            <button id="exportBillingCsvBtn" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-bold bg-fs-mint text-slate-950 hover:bg-teal-300 transition normal-case tracking-normal">
-              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              <span data-i18n="btnExportBill">Ekspor CSV Tagihan</span>
-            </button>
-          </div>
-          <div class="p-4 space-y-4">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div class="p-3 rounded bg-white/5 border border-white/10">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="sumMtd">Akumulasi Bulan Ini</div>
-                <div id="billingSummaryTotal" class="text-base font-extrabold text-fs-mint tabular-nums mt-0.5">Rp 0</div>
-              </div>
-              <div class="p-3 rounded bg-white/5 border border-white/10">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total kWh LWBP</div>
-                <div id="billingSummaryLwbp" class="text-base font-extrabold text-white tabular-nums mt-0.5">0 kWh</div>
-              </div>
-              <div class="p-3 rounded bg-white/5 border border-white/10">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Total kWh WBP</div>
-                <div id="billingSummaryWbp" class="text-base font-extrabold text-fs-yellow tabular-nums mt-0.5">0 kWh</div>
-              </div>
-              <div class="p-3 rounded bg-white/5 border border-white/10">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="sumDays">Hari Terakumulasi</div>
-                <div id="billingSummaryDays" class="text-base font-extrabold text-white tabular-nums mt-0.5">0 / 31 Hari</div>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto scrollbar-thin max-h-80 overflow-y-auto border border-white/10 rounded">
+            <div class="p-4 overflow-x-auto scrollbar-thin">
               <table class="w-full text-left text-xs whitespace-nowrap">
-                <thead class="sticky top-0 bg-[#131a34] z-10 text-slate-400 uppercase tracking-wider">
-                  <tr class="border-b border-white/10">
-                    <th class="py-2.5 px-3 font-semibold" data-i18n="colDate">Tanggal</th>
-                    <th class="py-2.5 px-3 font-semibold">kWh LWBP</th>
-                    <th class="py-2.5 px-3 font-semibold">kWh WBP</th>
-                    <th class="py-2.5 px-3 font-semibold">Total kWh</th>
-                    <th class="py-2.5 px-3 font-semibold" data-i18n="colLwbpCost">Biaya LWBP</th>
-                    <th class="py-2.5 px-3 font-semibold" data-i18n="colWbpCost">Biaya WBP</th>
-                    <th class="py-2.5 px-3 font-semibold" data-i18n="colDailyBill">Tagihan Harian</th>
-                    <th class="py-2.5 px-3 font-semibold" data-i18n="colMtd">Akumulasi MTD</th>
-                    <th class="py-2.5 px-3 font-semibold">Status</th>
-                  </tr>
+                <thead class="text-slate-400 uppercase border-b border-white/10">
+                  <tr><th class="py-2 px-3">Waktu</th><th class="py-2 px-3">Area</th><th class="py-2 px-3">R-N</th><th class="py-2 px-3">S-N</th><th class="py-2 px-3">T-N</th><th class="py-2 px-3">R-S</th><th class="py-2 px-3">S-T</th><th class="py-2 px-3">R-T</th><th class="py-2 px-3">Arus Avg</th><th class="py-2 px-3">Cos φ</th><th class="py-2 px-3">kW</th><th class="py-2 px-3">kWh</th><th class="py-2 px-3">Status</th></tr>
                 </thead>
-                <tbody id="billingLogBody" class="divide-y divide-white/5 text-slate-200"></tbody>
+                <tbody id="logTableBody" class="divide-y divide-white/5 text-slate-200"></tbody>
               </table>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <!-- LOG DATA TERBARU -->
-        <section class="fs-card">
-          <div class="fs-card-header flex-wrap">
-            <span data-i18n="sensorLogTitle">Log Data Sensor Terbaru</span>
-            <button id="exportTableBtn" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded text-[11px] font-bold bg-fs-purple text-white hover:bg-purple-500 transition normal-case tracking-normal">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              Ekspor CSV
-            </button>
-          </div>
-          <div class="p-4 overflow-x-auto scrollbar-thin">
-            <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead class="text-slate-400 uppercase tracking-wider border-b border-white/10">
-                <tr>
-                  <th class="py-2.5 px-3 font-semibold" data-i18n="colTime">Waktu</th>
-                  <th class="py-2.5 px-3 font-semibold">Area</th>
-                  <th class="py-2.5 px-3 font-semibold">R-N</th>
-                  <th class="py-2.5 px-3 font-semibold">S-N</th>
-                  <th class="py-2.5 px-3 font-semibold">T-N</th>
-                  <th class="py-2.5 px-3 font-semibold">R-S</th>
-                  <th class="py-2.5 px-3 font-semibold">S-T</th>
-                  <th class="py-2.5 px-3 font-semibold">R-T</th>
-                  <th class="py-2.5 px-3 font-semibold" data-i18n="colAvgCurrent">Arus Avg</th>
-                  <th class="py-2.5 px-3 font-semibold">Cos φ</th>
-                  <th class="py-2.5 px-3 font-semibold">kW</th>
-                  <th class="py-2.5 px-3 font-semibold">kWh</th>
-                  <th class="py-2.5 px-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody id="logTableBody" class="divide-y divide-white/5 text-slate-200"></tbody>
-            </table>
-          </div>
-        </section>
+        <!-- PRESSURE VIEW -->
+        <div id="pressureView" class="space-y-5 hidden">
+          <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5">
+            <div class="fs-card xl:col-span-4 flex flex-col">
+              <div class="fs-card-header">
+                <span id="pressureGaugeTitle">Tekanan Aktual</span>
+                <span id="pressureStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">MENUNGGU DATA</span>
+              </div>
+              <div class="p-5 flex-1 flex flex-col items-center justify-center">
+                <div class="relative w-52 h-32">
+                  <canvas id="pressureHalfGauge"></canvas>
+                  <div class="absolute inset-x-0 bottom-0 flex flex-col items-center leading-tight">
+                    <span id="pressureLiveVal" class="text-4xl font-extrabold tabular-nums">0.00</span>
+                    <span id="pressureGaugeScaleSub" class="text-xs text-slate-400 mt-0.5">bar • Max 9,5 bar</span>
+                  </div>
+                </div>
+                <div class="w-full flex justify-between text-[11px] text-slate-400 px-3 mt-3 tabular-nums">
+                  <span>0.0 bar</span><span id="pressureTargetRange" class="text-fs-mint font-semibold">Normal</span><span id="pressureAxisMaxLbl">9.5 bar</span>
+                </div>
+              </div>
+            </div>
+            <div class="xl:col-span-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Saat Ini</div><div id="pKpiNow" class="text-2xl font-extrabold text-fs-mint tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Firebase ESP32</div></div>
+              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Rata-Rata</div><div id="pKpiAvg" class="text-2xl font-extrabold text-white tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Sesi aktif</div></div>
+              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Minimum</div><div id="pKpiMin" class="text-2xl font-extrabold text-fs-yellow tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Terendah</div></div>
+              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Maksimum</div><div id="pKpiMax" class="text-2xl font-extrabold text-fs-coral tabular-nums my-2">0.00 bar</div><div id="pKpiScaleMaxLbl" class="text-[11px] text-slate-400">Skala maks: 9,5 bar</div></div>
+            </div>
+          </section>
+
+          <section class="fs-card">
+            <div class="fs-card-header flex-wrap">
+              <div class="flex items-center gap-2"><span id="pressureTrendTitle">Grafik Trend Real-Time</span><span id="pressureScaleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">Skala 0 – 9,5 bar</span></div>
+              <span id="pressureLiveBadge" class="text-[11px] font-bold text-fs-mint tabular-nums">0.00 bar</span>
+            </div>
+            <div class="p-4 h-80"><canvas id="pressureTrendChart"></canvas></div>
+          </section>
+
+          <section class="fs-card">
+            <div class="fs-card-header flex-wrap">
+              <span id="pressureLogTitle">Log Pembacaan Tekanan Terbaru</span>
+              <button id="exportPressureCsvBtn" class="px-3 py-1 rounded text-[11px] font-bold bg-fs-mint text-slate-950 hover:bg-teal-300">Ekspor CSV Tekanan</button>
+            </div>
+            <div class="p-4 overflow-x-auto scrollbar-thin max-h-72">
+              <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="sticky top-0 bg-[#131a34] text-slate-400 uppercase border-b border-white/10">
+                  <tr><th class="py-2 px-3">Waktu</th><th class="py-2 px-3">Sumber</th><th class="py-2 px-3">Tekanan (bar)</th><th class="py-2 px-3">Skala Maks</th><th class="py-2 px-3">Status</th></tr>
+                </thead>
+                <tbody id="pressureLogBody" class="divide-y divide-white/5 text-slate-200"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>
 
-  <!-- Tariff Modal (LWBP & WBP) -->
+  <!-- Tariff Modal -->
   <div id="tariffModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="fs-card w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="font-bold text-sm uppercase tracking-wider text-white" data-i18n="modalTitle">Pengaturan Tarif Listrik</h3>
+        <h3 class="font-bold text-sm uppercase tracking-wider text-white">Pengaturan Tarif Listrik</h3>
         <button id="closeTariffModal" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="space-y-3">
+      <div class="space-y-3 text-xs">
         <div>
-          <label for="tariffLwbpInput" class="flex items-center justify-between text-xs font-semibold text-slate-200 mb-1">
-            <span data-i18n="modalLwbp">Tarif LWBP (Rp / kWh)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint">22:00 – 18:00</span>
-          </label>
-          <input id="tariffLwbpInput" type="number" min="100" step="0.01" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-sm font-semibold focus:outline-none focus:border-fs-mint" />
+          <label for="tariffLwbpInput" class="block font-semibold text-slate-200 mb-1">Tarif LWBP (22:00–18:00) Rp/kWh</label>
+          <input id="tariffLwbpInput" type="number" step="0.01" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-sm font-semibold" />
         </div>
         <div>
-          <label for="tariffWbpInput" class="flex items-center justify-between text-xs font-semibold text-slate-200 mb-1">
-            <span data-i18n="modalWbp">Tarif WBP (Rp / kWh)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-fs-yellow/15 text-fs-yellow">18:00 – 22:00</span>
-          </label>
-          <input id="tariffWbpInput" type="number" min="100" step="0.01" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-sm font-semibold focus:outline-none focus:border-fs-yellow" />
+          <label for="tariffWbpInput" class="block font-semibold text-slate-200 mb-1">Tarif WBP (18:00–22:00) Rp/kWh</label>
+          <input id="tariffWbpInput" type="number" step="0.01" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-sm font-semibold" />
         </div>
-        <p class="text-[11px] text-slate-400"><span data-i18n="modalHint">Standar input: LWBP Rp 1.035,78/kWh &bull; WBP Rp 1.553,67/kWh.</span></p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="cancelTariffBtn" class="px-3.5 py-2 rounded text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20" data-i18n="btnCancel">Batal</button>
-        <button id="saveTariffBtn" class="px-3.5 py-2 rounded text-xs font-bold bg-fs-mint text-slate-950 hover:bg-teal-300" data-i18n="btnSave">Simpan Tarif</button>
+        <button id="cancelTariffBtn" class="px-3.5 py-2 rounded text-xs font-semibold bg-white/10 text-slate-200">Batal</button>
+        <button id="saveTariffBtn" class="px-3.5 py-2 rounded text-xs font-bold bg-fs-mint text-slate-950">Simpan Tarif</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Firebase Modal -->
+  <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="fs-card w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-300"></i>Koneksi ESP32 / Firebase</h3>
+        <button id="closeFirebaseModal" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="fbDbUrl" class="block font-semibold text-slate-200 mb-1">Realtime Database URL <span class="text-fs-coral">*</span></label>
+          <input id="fbDbUrl" type="url" placeholder="https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-xs" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="fbApiKey" class="block font-semibold text-slate-200 mb-1">API Key (opsional)</label><input id="fbApiKey" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-xs" /></div>
+          <div><label for="fbProjectId" class="block font-semibold text-slate-200 mb-1">Project ID (opsional)</label><input id="fbProjectId" type="text" placeholder="hci-energy-iot" class="w-full px-3 py-2 rounded bg-[#131632] border border-white/15 text-white text-xs" /></div>
+        </div>
+        <p class="text-[11px] text-slate-400">Path JSON: <code class="text-fs-mint">/areas/{utility|beverage|packaging}</code> &bull; <code class="text-fs-mint">/pressures/{steam|lp_compressor|hp_compressor_1|hp_compressor_2}</code></p>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="fbDisconnectBtn" class="px-3 py-2 rounded text-xs font-semibold bg-fs-coral/20 text-fs-coral">Putuskan</button>
+        <div class="flex gap-2">
+          <button id="cancelFirebaseBtn" class="px-3.5 py-2 rounded text-xs font-semibold bg-white/10 text-slate-200">Batal</button>
+          <button id="saveFirebaseBtn" class="px-3.5 py-2 rounded text-xs font-bold bg-fs-mint text-slate-950">Hubungkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded bg-fs-sidebar border border-fs-mint/40 text-white text-xs font-semibold shadow-2xl"></div>
 
   <script>
-    const AREA_META = {
-      overview: {
-        title: 'Electrical Dashboard',
-        subtitle: 'Menu Utama — Ringkasan Gabungan Utility, Beverage & Packaging',
-        meterTitle: 'Power Meter Live — Plant Total',
-        capacityKVA: 2500,
-        capacityKW: 2125
-      },
-      utility: {
-        title: 'Electrical Dashboard',
-        subtitle: 'Surabaya Plant • Utility',
-        meterTitle: 'Power Meter Live — Panel Utility',
-        capacityKVA: 1000,
-        capacityKW: 850,
-        baseAmp: 345,
-        baseCosq: 0.915,
-        baseLN: 223.8,
-        baseLL: 387.5,
-        baseEnergyHourly: 205
-      },
-      beverage: {
-        title: 'Electrical Dashboard',
-        subtitle: 'Monitoring Panel Listrik Produksi Beverage (Blending, Pasteurizer, Filling, Capping)',
-        meterTitle: 'Power Meter Live — Panel Beverage',
-        capacityKVA: 850,
-        capacityKW: 720,
-        baseAmp: 292,
-        baseCosq: 0.892,
-        baseLN: 222.1,
-        baseLL: 384.6,
-        baseEnergyHourly: 172
-      },
-      packaging: {
-        title: 'Electrical Dashboard',
-        subtitle: 'Monitoring Panel Listrik Area Packaging (Blow Molding, Shrink Tunnel, Labeling, Conveyor)',
-        meterTitle: 'Power Meter Live — Panel Packaging',
-        capacityKVA: 650,
-        capacityKW: 555,
-        baseAmp: 228,
-        baseCosq: 0.878,
-        baseLN: 221.2,
-        baseLL: 382.9,
-        baseEnergyHourly: 136
-      }
-    };
-
-    const EQUIPMENT_PROFILES = {
-      utility: [
-        { name: 'Panel UTY-1', ratio: 0.34 },
-        { name: 'Panel UTY-2', ratio: 0.28 },
-        { name: 'Panel UTY-3', ratio: 0.14 },
-        { name: 'Panel UTY-4', ratio: 0.13 },
-        { name: 'Panel UTY-5', ratio: 0.11 }
-      ],
-      beverage: [
-        { name: 'Panel Line-1', ratio: 0.32 },
-        { name: 'Panel Line-2', ratio: 0.26 },
-        { name: 'Panel Line-3', ratio: 0.18 },
-        { name: 'Panel Line-4', ratio: 0.14 },
-        { name: 'Panel Aux', ratio: 0.10 }
-      ],
-      packaging: [
-        { name: 'Panel PKG-1', ratio: 0.36 },
-        { name: 'Panel PKG-2', ratio: 0.26 },
-        { name: 'Panel PKG-3', ratio: 0.17 },
-        { name: 'Panel PKG-4', ratio: 0.12 },
-        { name: 'Panel Aux', ratio: 0.09 }
-      ]
-    };
-
     const REALTIME_POINTS = 14;
-    const BILLING_STORAGE_KEY = 'hci_energy_billing_ledger_v1';
+    const BILLING_KEY = 'hci_energy_billing_ledger_v2';
+    const FB_KEY = 'hci_energy_firebase_cfg_v2';
 
-    let state = {
+    const AREA_META = {
+      overview: { title: 'Energy Dashboard', capKVA: 2500, capKW: 2125, maxAmp: 100 },
+      utility: { title: 'Energy Dashboard', capKVA: 1000, capKW: 850, maxAmp: 40 },
+      beverage: { title: 'Energy Dashboard', capKVA: 850, capKW: 720, maxAmp: 35 },
+      packaging: { title: 'Energy Dashboard', capKVA: 650, capKW: 555, maxAmp: 30 }
+    };
+
+    const PRESSURE_META = {
+      steam: { name: 'Steam', maxScale: 9.5, step: 1, minNormal: 6.0, maxNormal: 8.5, color: '#f59e0b', fill: 'rgba(245,158,11,0.16)' },
+      lp_compressor: { name: 'LP Compressor', maxScale: 9.5, step: 1, minNormal: 5.8, maxNormal: 8.2, color: '#38bdf8', fill: 'rgba(56,189,248,0.16)' },
+      hp_compressor_1: { name: 'HP Compressor 1', maxScale: 45, step: 5, minNormal: 30, maxNormal: 40, color: '#10b981', fill: 'rgba(16,185,129,0.16)' },
+      hp_compressor_2: { name: 'HP Compressor 2', maxScale: 45, step: 5, minNormal: 30, maxNormal: 40, color: '#a855f7', fill: 'rgba(168,85,247,0.16)' }
+    };
+
+    const state = {
       view: 'overview',
-      range: 'mingguan', // default "Bulan Ini" matching Fusion Smart screenshot
-      isLive: true,
-      tariffLWBP: 1035.78,
-      tariffWBP: 1553.67,
+      range: 'mingguan',
+      lang: localStorage.getItem('hci_energy_lang') || 'id',
+      tariffLWBP: Number(localStorage.getItem('hci_energy_tariff_lwbp')) || 1035.78,
+      tariffWBP: Number(localStorage.getItem('hci_energy_tariff_wbp')) || 1553.67,
       areas: {},
+      pressures: {},
       logs: [],
       billingLedger: null,
-      lang: 'id'
+      fbApp: null,
+      fbDb: null,
+      fbConnected: false
     };
 
-    try {
-      const savedLwbp = localStorage.getItem('hci_energy_tariff_lwbp');
-      if (savedLwbp && !isNaN(Number(savedLwbp))) state.tariffLWBP = Number(savedLwbp);
-      const savedWbp = localStorage.getItem('hci_energy_tariff_wbp');
-      if (savedWbp && !isNaN(Number(savedWbp))) state.tariffWBP = Number(savedWbp);
-      const savedLang = localStorage.getItem('hci_energy_lang');
-      if (savedLang === 'en' || savedLang === 'id') state.lang = savedLang;
-    } catch (e) {}
-
-    const I18N = {
-      id: {
-        navOverview: 'Menu Utama',
-        navTariff: 'Tarif LWBP / WBP',
-        navBilling: 'Log Tagihan Harian',
-        navExportCsv: 'Ekspor CSV Sensor',
-        navDownloadImg: 'Download Gambar (PNG)',
-        imgSaving: 'Menyiapkan gambar PNG...',
-        imgSaved: 'Gambar dashboard PNG berhasil diunduh',
-        imgFail: 'Gagal memproses gambar di pratinjau ini',
-        sidebarSensor: 'Sensor',
-        rangeDay: '24 Jam',
-        rangeMonth: 'Bulan Ini',
-        range30: '30 Hari',
-        editTariff: 'Ubah Tarif',
-        cardBillTitle: 'Estimasi Tagihan (Bulanan)',
-        cardChangeTitle: 'Perubahan Tagihan',
-        vsLastMonth: 'vs Bulan Lalu',
-        cardUsageEstTitle: 'Usage Estimate (kWh)',
-        cardMixTitle: 'Distribusi Energi & Emisi',
-        co2Label: 'Emisi CO₂ (0,85/kWh)',
-        totalMtd: 'Total MTD',
-        chartEnergy: 'Grafik Pemakaian Energi (kWh)',
-        chartAmpere: 'Grafik Arus / Ampere (A)',
-        chartVln: 'Grafik Voltase Phase–Netral (L–N)',
-        chartCosq: 'Grafik Cos φ (Power Factor)',
-        chartVll: 'Grafik Voltase 3 Phase / Line-to-Line (L–L)',
-        chartVllSub: 'Dipisah vertikal per fase (R–S, S–T, R–T)',
-        phaseRS: 'Voltase Phase R–S (V)',
-        phaseST: 'Voltase Phase S–T (V)',
-        phaseRT: 'Voltase Phase R–T (V)',
-        billingLogTitle: 'Log Estimasi Tagihan per Hari',
-        sumMtd: 'Akumulasi Bulan Ini',
-        sumDays: 'Hari Terakumulasi',
-        colDate: 'Tanggal',
-        colLwbpCost: 'Biaya LWBP',
-        colWbpCost: 'Biaya WBP',
-        colDailyBill: 'Tagihan Harian',
-        colMtd: 'Akumulasi MTD',
-        sensorLogTitle: 'Log Data Sensor Terbaru',
-        colTime: 'Waktu',
-        colAvgCurrent: 'Arus Avg',
-        modalTitle: 'Pengaturan Tarif Listrik',
-        modalLwbp: 'Tarif LWBP (Rp / kWh)',
-        modalWbp: 'Tarif WBP (Rp / kWh)',
-        modalHint: 'Standar input: LWBP Rp 1.035,78/kWh • WBP Rp 1.553,67/kWh.',
-        btnCancel: 'Batal',
-        btnSave: 'Simpan Tarif',
-        btnExportBill: 'Ekspor CSV Tagihan',
-        activeLoadArea: 'Beban Aktif per Area (kW)',
-        activeLoadEquip: 'Beban Aktif per Mesin (kW)',
-        projUp: 'Proyeksi Naik',
-        projDown: 'Lebih Hemat',
-        daysUnit: 'Hari',
-        daysShort: 'hr',
-        running: 'Berjalan',
-        activeLwbp: 'LWBP AKTIF',
-        activeWbp: 'WBP AKTIF',
-        subOverview: 'Surabaya Plant',
-        subUtility: 'Surabaya Plant • Utility',
-        subBeverage: 'Surabaya Plant • Beverage',
-        subPackaging: 'Surabaya Plant • Packaging',
-        meterOverview: 'Power Meter Live — Plant Total',
-        meterUtility: 'Power Meter Live — Panel Utility',
-        meterBeverage: 'Power Meter Live — Panel Beverage',
-        meterPackaging: 'Power Meter Live — Panel Packaging',
-        langToast: 'Bahasa diubah ke Bahasa Indonesia'
-      },
-      en: {
-        navOverview: 'Main Menu',
-        navTariff: 'LWBP / WBP Tariff',
-        navBilling: 'Daily Billing Log',
-        navExportCsv: 'Export Sensor CSV',
-        navDownloadImg: 'Download Image (PNG)',
-        imgSaving: 'Preparing PNG image...',
-        imgSaved: 'Dashboard PNG image downloaded',
-        imgFail: 'Could not generate image in this preview',
-        sidebarSensor: 'Sensors',
-        rangeDay: '24 Hours',
-        rangeMonth: 'This Month',
-        range30: '30 Days',
-        editTariff: 'Edit Tariff',
-        cardBillTitle: 'Estimated Bill (Monthly)',
-        cardChangeTitle: 'Change in Cost',
-        vsLastMonth: 'vs Last Month',
-        cardUsageEstTitle: 'Usage Estimate (kWh)',
-        cardMixTitle: 'Energy & Emission Mix',
-        co2Label: 'CO₂ Emission (0.85/kWh)',
-        totalMtd: 'Total MTD',
-        chartEnergy: 'Energy Usage Chart (kWh)',
-        chartAmpere: 'Current / Ampere Chart (A)',
-        chartVln: 'Voltage Phase–Neutral (L–N) Chart',
-        chartCosq: 'Cos φ (Power Factor) Chart',
-        chartVll: '3-Phase Voltage / Line-to-Line (L–L) Chart',
-        chartVllSub: 'Stacked vertically per phase (R–S, S–T, R–T)',
-        phaseRS: 'Phase R–S Voltage (V)',
-        phaseST: 'Phase S–T Voltage (V)',
-        phaseRT: 'Phase R–T Voltage (V)',
-        billingLogTitle: 'Daily Estimated Billing Log',
-        sumMtd: 'Month-to-Date Total',
-        sumDays: 'Logged Days',
-        colDate: 'Date',
-        colLwbpCost: 'LWBP Cost',
-        colWbpCost: 'WBP Cost',
-        colDailyBill: 'Daily Bill',
-        colMtd: 'MTD Total',
-        sensorLogTitle: 'Latest Sensor Data Log',
-        colTime: 'Time',
-        colAvgCurrent: 'Avg Current',
-        modalTitle: 'Electricity Tariff Settings',
-        modalLwbp: 'LWBP Tariff (Rp / kWh)',
-        modalWbp: 'WBP Tariff (Rp / kWh)',
-        modalHint: 'Default rates: LWBP Rp 1,035.78/kWh • WBP Rp 1,553.67/kWh.',
-        btnCancel: 'Cancel',
-        btnSave: 'Save Tariff',
-        btnExportBill: 'Export Billing CSV',
-        activeLoadArea: 'Active Load by Area (kW)',
-        activeLoadEquip: 'Active Load by Equipment (kW)',
-        projUp: 'Projected Increase',
-        projDown: 'Projected Savings',
-        daysUnit: 'Days',
-        daysShort: 'd',
-        running: 'Running',
-        activeLwbp: 'LWBP ACTIVE',
-        activeWbp: 'WBP ACTIVE',
-        subOverview: 'Surabaya Plant',
-        subUtility: 'Surabaya Plant • Utility',
-        subBeverage: 'Surabaya Plant • Beverage',
-        subPackaging: 'Surabaya Plant • Packaging',
-        meterOverview: 'Power Meter Live — Plant Total',
-        meterUtility: 'Power Meter Live — Utility Panel',
-        meterBeverage: 'Power Meter Live — Beverage Panel',
-        meterPackaging: 'Power Meter Live — Packaging Panel',
-        langToast: 'Language switched to English'
-      }
-    };
-
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.id[key] || key;
-    }
-
-    function applyLanguage() {
-      document.documentElement.lang = state.lang;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[state.lang] && I18N[state.lang][key]) {
-          el.textContent = I18N[state.lang][key];
-        }
-      });
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        const active = btn.dataset.lang === state.lang;
-        btn.className = active
-          ? 'lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition'
-          : 'lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition';
-      });
-      renderAll();
-    }
-
-    const rand = (min, max) => min + Math.random() * (max - min);
     const fmt = (n, d = 1) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
     const fmtInt = (n) => Math.round(Number(n || 0)).toLocaleString('id-ID');
-    const formatTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const formatTime = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    const isWbpHour = (h) => h >= 18 && h < 22;
+    const fmtRpShort = (v) => v >= 1e9 ? `Rp ${fmt(v / 1e9, 2)} M` : v >= 1e6 ? `Rp ${fmt(v / 1e6, 1)} Jt` : `Rp ${fmtInt(v)}`;
 
-    function getLocalTzShort(date = new Date()) {
-      try {
-        const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        const map = {
-          'Asia/Jakarta': 'WIB',
-          'Asia/Pontianak': 'WIB',
-          'Asia/Makassar': 'WITA',
-          'Asia/Ujung_Pandang': 'WITA',
-          'Asia/Jayapura': 'WIT'
-        };
-        if (map[tzName]) return map[tzName];
-        const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(date);
-        const found = parts.find(p => p.type === 'timeZoneName');
-        if (found && found.value) return found.value;
-      } catch (e) {}
-      const offMin = -date.getTimezoneOffset();
-      const sign = offMin >= 0 ? '+' : '-';
-      const hrs = Math.floor(Math.abs(offMin) / 60);
-      return `GMT${sign}${hrs}`;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getMonthMeta(date = new Date()) {
+      const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const monthKey = `${y}-${pad2(m + 1)}`;
+      return {
+        daysInMonth, day: d, monthKey,
+        monthLabel: date.toLocaleDateString(state.lang === 'en' ? 'en-US' : 'id-ID', { month: 'long', year: 'numeric' }),
+        shortMonth: date.toLocaleDateString(state.lang === 'en' ? 'en-US' : 'id-ID', { month: 'short' }),
+        dateKey: `${monthKey}-${pad2(d)}`
+      };
     }
 
     function updateLiveClock() {
       const now = new Date();
-      const timeStr = formatTime(now);
-      const tzShort = getLocalTzShort(now);
+      const tzMap = { 'Asia/Jakarta': 'WIB', 'Asia/Pontianak': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' };
+      const tz = tzMap[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'LOCAL';
+      const ts = formatTime(now);
       const locale = state.lang === 'en' ? 'en-US' : 'id-ID';
-      const dateStr = now.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-      const timeEl = document.getElementById('liveClockTime');
-      const tzEl = document.getElementById('liveClockTz');
-      const dateEl = document.getElementById('currentMonthLabel');
-      const sbEl = document.getElementById('sidebarTimestamp');
-      if (timeEl) timeEl.textContent = timeStr;
-      if (tzEl) tzEl.textContent = tzShort;
-      if (dateEl) dateEl.textContent = dateStr;
-      if (sbEl) sbEl.textContent = `${timeStr} ${tzShort}`;
-    }
-    const isWbpHour = (h) => h >= 18 && h < 22;
-
-    function fmtRpShort(val) {
-      if (val >= 1e9) return `Rp ${(val / 1e9).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M`;
-      if (val >= 1e6) return `Rp ${(val / 1e6).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Jt`;
-      return `Rp ${fmtInt(val)}`;
+      document.getElementById('liveClockTime').textContent = ts;
+      document.getElementById('liveClockTz').textContent = tz;
+      document.getElementById('currentMonthLabel').textContent = now.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('sidebarTimestamp').textContent = `${ts} ${tz}`;
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function getMonthMeta(date = new Date()) {
-      const year = date.getFullYear();
-      const month = date.getMonth();
-      const day = date.getDate();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-      const monthLabel = date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-      const shortMonth = date.toLocaleDateString('id-ID', { month: 'short' });
-      const prevDate = new Date(year, month - 1, 1);
-      const prevShort = prevDate.toLocaleDateString('id-ID', { month: 'short' });
-      const dateKey = `${monthKey}-${String(day).padStart(2, '0')}`;
-      return { year, month, day, daysInMonth, monthKey, monthLabel, shortMonth, prevShort, dateKey };
-    }
-
-    function generateEnergySeries(baseHourly, range) {
-      if (range === 'harian') {
-        const labels = [], data = [];
-        for (let h = 0; h < 24; h++) {
-          labels.push(`${String(h).padStart(2, '0')}:00`);
-          const shift = (h >= 7 && h <= 16) ? 1.18 : (h >= 17 && h <= 22) ? 1.04 : 0.78;
-          data.push(Math.round(baseHourly * shift * rand(0.92, 1.08)));
-        }
-        return { labels, data };
-      } else if (range === 'mingguan') {
-        const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-        return {
-          labels,
-          data: labels.map((_, i) => Math.round(baseHourly * 24 * (i >= 5 ? 0.73 : 1.04) * rand(0.93, 1.07)))
+    function initData() {
+      const nowStr = formatTime(new Date());
+      const zeros = (n) => Array.from({ length: n }, () => 0);
+      ['utility', 'beverage', 'packaging'].forEach(k => {
+        state.areas[k] = {
+          labels: Array.from({ length: REALTIME_POINTS }, () => nowStr),
+          ampR: zeros(REALTIME_POINTS), ampS: zeros(REALTIME_POINTS), ampT: zeros(REALTIME_POINTS),
+          vRN: zeros(REALTIME_POINTS), vSN: zeros(REALTIME_POINTS), vTN: zeros(REALTIME_POINTS),
+          vRS: zeros(REALTIME_POINTS), vST: zeros(REALTIME_POINTS), vRT: zeros(REALTIME_POINTS),
+          cosq: zeros(REALTIME_POINTS), freq: 0, pfR: 0, pfS: 0, pfT: 0,
+          energyByRange: {
+            harian: { labels: Array.from({ length: 24 }, (_, h) => `${pad2(h)}:00`), data: zeros(24) },
+            mingguan: { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], data: zeros(7) },
+            bulanan: { labels: Array.from({ length: 30 }, (_, d) => `${d + 1}`), data: zeros(30) }
+          }
         };
-      } else {
-        const labels = [], data = [];
-        for (let d = 1; d <= 30; d++) {
-          labels.push(`${d}`);
-          const wf = (d % 7 === 0 || d % 7 === 6) ? 0.74 : 1.03;
-          data.push(Math.round(baseHourly * 24 * wf * rand(0.9, 1.09)));
-        }
-        return { labels, data };
-      }
-    }
-
-    function createInitialAreaSample(key) {
-      const m = AREA_META[key];
-      const labels = [];
-      const now = Date.now();
-      for (let i = REALTIME_POINTS - 1; i >= 0; i--) {
-        labels.push(formatTime(new Date(now - i * 4000)));
-      }
-      const ampR = [], ampS = [], ampT = [];
-      const vRN = [], vSN = [], vTN = [];
-      const vRS = [], vST = [], vRT = [];
-      const cosq = [];
-
-      for (let i = 0; i < REALTIME_POINTS; i++) {
-        ampR.push(Number((m.baseAmp * rand(0.95, 1.06)).toFixed(1)));
-        ampS.push(Number((m.baseAmp * rand(0.93, 1.04)).toFixed(1)));
-        ampT.push(Number((m.baseAmp * rand(0.94, 1.05)).toFixed(1)));
-        vRN.push(Number((m.baseLN + rand(-3.4, 3.4)).toFixed(1)));
-        vSN.push(Number((m.baseLN + rand(-3.8, 3.2)).toFixed(1)));
-        vTN.push(Number((m.baseLN + rand(-3.2, 3.6)).toFixed(1)));
-        vRS.push(Number((m.baseLL + rand(-4.0, 4.0)).toFixed(1)));
-        vST.push(Number((m.baseLL + rand(-4.2, 3.8)).toFixed(1)));
-        vRT.push(Number((m.baseLL + rand(-3.8, 4.2)).toFixed(1)));
-        cosq.push(Number(Math.min(0.98, Math.max(0.82, m.baseCosq + rand(-0.022, 0.022))).toFixed(3)));
-      }
-
-      return {
-        labels, ampR, ampS, ampT, vRN, vSN, vTN, vRS, vST, vRT, cosq,
-        freq: Number((50 + rand(-0.1, 0.1)).toFixed(2)),
-        pfR: Number(Math.min(0.98, Math.max(0.82, m.baseCosq + rand(-0.015, 0.015))).toFixed(3)),
-        pfS: Number(Math.min(0.98, Math.max(0.82, m.baseCosq + rand(-0.015, 0.015))).toFixed(3)),
-        pfT: Number(Math.min(0.98, Math.max(0.82, m.baseCosq + rand(-0.015, 0.015))).toFixed(3)),
-        energyByRange: {
-          harian: generateEnergySeries(m.baseEnergyHourly, 'harian'),
-          mingguan: generateEnergySeries(m.baseEnergyHourly, 'mingguan'),
-          bulanan: generateEnergySeries(m.baseEnergyHourly, 'bulanan')
-        }
-      };
-    }
-
-    function computeDailySplitFromHourly(key) {
-      let lwbp = 0, wbp = 0;
-      state.areas[key].energyByRange.harian.data.forEach((kwh, h) => {
-        if (isWbpHour(h)) wbp += kwh; else lwbp += kwh;
       });
-      return { lwbp: Math.round(lwbp), wbp: Math.round(wbp) };
-    }
-
-    function saveBillingLedger() {
-      try { localStorage.setItem(BILLING_STORAGE_KEY, JSON.stringify(state.billingLedger)); } catch (e) {}
+      Object.keys(PRESSURE_META).forEach(pk => {
+        state.pressures[pk] = {
+          ...PRESSURE_META[pk],
+          labels: Array.from({ length: 24 }, () => nowStr),
+          values: zeros(24),
+          logs: []
+        };
+      });
+      initBillingLedger();
     }
 
     function initBillingLedger() {
-      const meta = getMonthMeta(new Date());
-      let loaded = null;
+      const mm = getMonthMeta();
       try {
-        const raw = localStorage.getItem(BILLING_STORAGE_KEY);
-        if (raw) loaded = JSON.parse(raw);
+        const saved = JSON.parse(localStorage.getItem(BILLING_KEY) || 'null');
+        if (saved && saved.monthKey === mm.monthKey && Array.isArray(saved.days)) {
+          state.billingLedger = saved;
+          return;
+        }
       } catch (e) {}
-
-      if (loaded && loaded.monthKey === meta.monthKey && Array.isArray(loaded.days)) {
-        state.billingLedger = loaded;
-        syncTodayBillingRow();
-        return;
-      }
-
-      const days = [];
-      for (let d = 1; d <= meta.day; d++) {
-        const dt = new Date(meta.year, meta.month, d);
-        const dateKey = `${meta.monthKey}-${String(d).padStart(2, '0')}`;
-        const isToday = d === meta.day;
-        const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
-        const areas = {};
-        ['utility', 'beverage', 'packaging'].forEach(k => {
-          const base = computeDailySplitFromHourly(k);
-          const f = isToday ? 1.0 : (isWeekend ? rand(0.72, 0.82) : rand(0.92, 1.08));
-          areas[k] = { lwbpKwh: Math.round(base.lwbp * f), wbpKwh: Math.round(base.wbp * f) };
-        });
-        days.push({
-          day: d,
-          dateKey,
-          label: dt.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' }),
-          status: isToday ? 'Berjalan' : 'Cut-Off 24:00',
-          areas
-        });
-      }
-
-      state.billingLedger = { monthKey: meta.monthKey, monthLabel: meta.monthLabel, daysInMonth: meta.daysInMonth, days };
-      saveBillingLedger();
+      state.billingLedger = { monthKey: mm.monthKey, monthLabel: mm.monthLabel, daysInMonth: mm.daysInMonth, days: [] };
+      syncTodayBillingRow();
     }
 
     function syncTodayBillingRow() {
-      const meta = getMonthMeta(new Date());
-      if (!state.billingLedger || state.billingLedger.monthKey !== meta.monthKey) {
-        initBillingLedger();
-        return;
+      const mm = getMonthMeta();
+      if (!state.billingLedger || state.billingLedger.monthKey !== mm.monthKey) {
+        state.billingLedger = { monthKey: mm.monthKey, monthLabel: mm.monthLabel, daysInMonth: mm.daysInMonth, days: [] };
       }
-      state.billingLedger.days.forEach(r => {
-        if (r.dateKey !== meta.dateKey && r.status !== 'Cut-Off 24:00') r.status = 'Cut-Off 24:00';
-      });
       const areas = {};
       ['utility', 'beverage', 'packaging'].forEach(k => {
-        const sp = computeDailySplitFromHourly(k);
-        areas[k] = { lwbpKwh: sp.lwbp, wbpKwh: sp.wbp };
+        let lwbp = 0, wbp = 0;
+        (state.areas[k]?.energyByRange.harian.data || []).forEach((v, h) => {
+          if (isWbpHour(h)) wbp += Number(v || 0); else lwbp += Number(v || 0);
+        });
+        areas[k] = { lwbpKwh: Math.round(lwbp), wbpKwh: Math.round(wbp) };
       });
-      let todayRow = state.billingLedger.days.find(r => r.dateKey === meta.dateKey);
-      if (!todayRow) {
+      let row = state.billingLedger.days.find(r => r.dateKey === mm.dateKey);
+      if (!row) {
         state.billingLedger.days.push({
-          day: meta.day,
-          dateKey: meta.dateKey,
+          day: mm.day, dateKey: mm.dateKey,
           label: new Date().toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' }),
-          status: 'Berjalan',
-          areas
+          status: 'Berjalan', areas
         });
       } else {
-        todayRow.areas = areas;
-        todayRow.status = 'Berjalan';
+        row.areas = areas;
       }
-      saveBillingLedger();
+      try { localStorage.setItem(BILLING_KEY, JSON.stringify(state.billingLedger)); } catch (e) {}
     }
 
-    function getMonthlyBillingView(viewKey) {
-      if (!state.billingLedger) return { rows: [], totalCost: 0, totalLwbpCost: 0, totalWbpCost: 0, totalLwbpKwh: 0, totalWbpKwh: 0, daysLogged: 0, daysInMonth: 30, monthLabel: '' };
-      const keys = viewKey === 'overview' ? ['utility', 'beverage', 'packaging'] : [viewKey];
-      let runningCost = 0, totalLwbpCost = 0, totalWbpCost = 0, totalLwbpKwh = 0, totalWbpKwh = 0;
-
-      const rows = state.billingLedger.days.map(d => {
-        let lwbpKwh = 0, wbpKwh = 0;
-        keys.forEach(k => {
-          const item = d.areas[k] || { lwbpKwh: 0, wbpKwh: 0 };
-          lwbpKwh += item.lwbpKwh;
-          wbpKwh += item.wbpKwh;
-        });
-        const lwbpCost = lwbpKwh * state.tariffLWBP;
-        const wbpCost = wbpKwh * state.tariffWBP;
-        const dailyCost = lwbpCost + wbpCost;
-        runningCost += dailyCost;
-        totalLwbpCost += lwbpCost;
-        totalWbpCost += wbpCost;
-        totalLwbpKwh += lwbpKwh;
-        totalWbpKwh += wbpKwh;
-        return { dateKey: d.dateKey, day: d.day, label: d.label, lwbpKwh, wbpKwh, totalKwh: lwbpKwh + wbpKwh, lwbpCost, wbpCost, dailyCost, mtdCost: runningCost, status: d.status };
-      });
-
-      return {
-        rows,
-        totalCost: runningCost,
-        totalLwbpCost,
-        totalWbpCost,
-        totalLwbpKwh,
-        totalWbpKwh,
-        daysLogged: rows.length,
-        daysInMonth: state.billingLedger.daysInMonth,
-        monthLabel: state.billingLedger.monthLabel
-      };
-    }
-
-    function computeAreaInstant(key, idx = REALTIME_POINTS - 1) {
-      const a = state.areas[key];
-      const iR = a.ampR[idx], iS = a.ampS[idx], iT = a.ampT[idx];
-      const vRN = a.vRN[idx], vSN = a.vSN[idx], vTN = a.vTN[idx];
-      const vRS = a.vRS[idx], vST = a.vST[idx], vRT = a.vRT[idx];
-      const pf = a.cosq[idx];
-
+    function getAreaInstant(k) {
+      const a = state.areas[k], i = REALTIME_POINTS - 1;
+      const iR = a.ampR[i], iS = a.ampS[i], iT = a.ampT[i];
+      const vRN = a.vRN[i], vSN = a.vSN[i], vTN = a.vTN[i];
+      const vRS = a.vRS[i], vST = a.vST[i], vRT = a.vRT[i];
+      const pf = a.cosq[i];
       const kvaR = (vRN * iR) / 1000, kvaS = (vSN * iS) / 1000, kvaT = (vTN * iT) / 1000;
       const kvaTot = kvaR + kvaS + kvaT;
       const kwR = kvaR * a.pfR, kwS = kvaS * a.pfS, kwT = kvaT * a.pfT;
@@ -1287,299 +781,66 @@
       const kvarR = kvaR * sinP(a.pfR), kvarS = kvaS * sinP(a.pfS), kvarT = kvaT * sinP(a.pfT);
       const kvarTot = kvarR + kvarS + kvarT;
       const kwhTotal = a.energyByRange[state.range].data.reduce((s, v) => s + v, 0);
-      const kvarhTotal = Math.round(kwhTotal * Math.tan(Math.acos(Math.min(0.99, pf))));
-
-      return { iR, iS, iT, iAvg: (iR + iS + iT) / 3, vRN, vSN, vTN, vRS, vST, vRT, pfR: a.pfR, pfS: a.pfS, pfT: a.pfT, pfAvg: pf, freq: a.freq, kvaR, kvaS, kvaT, kvaTot, kwR, kwS, kwT, kwTot, kvarR, kvarS, kvarT, kvarTot, kwhTotal, kvarhTotal };
+      return { iR, iS, iT, iAvg: (iR + iS + iT) / 3, vRN, vSN, vTN, vRS, vST, vRT, pfR: a.pfR, pfS: a.pfS, pfT: a.pfT, pfAvg: pf, freq: a.freq, kvaTot, kwR, kwS, kwT, kwTot, kvarR, kvarS, kvarT, kvarTot, kwhTotal };
     }
 
-    function computeOverviewInstant() {
-      const u = computeAreaInstant('utility'), b = computeAreaInstant('beverage'), p = computeAreaInstant('packaging');
-      const sum = (prop) => u[prop] + b[prop] + p[prop];
-      const avg = (prop) => (u[prop] + b[prop] + p[prop]) / 3;
+    function getOverviewInstant() {
+      const u = getAreaInstant('utility'), b = getAreaInstant('beverage'), p = getAreaInstant('packaging');
+      const sum = (f) => u[f] + b[f] + p[f];
+      const avg = (f) => (u[f] + b[f] + p[f]) / 3;
       return {
         iR: sum('iR'), iS: sum('iS'), iT: sum('iT'), iAvg: sum('iAvg'),
         vRN: avg('vRN'), vSN: avg('vSN'), vTN: avg('vTN'),
         vRS: avg('vRS'), vST: avg('vST'), vRT: avg('vRT'),
         pfR: avg('pfR'), pfS: avg('pfS'), pfT: avg('pfT'), pfAvg: avg('pfAvg'),
-        freq: avg('freq'),
-        kvaR: sum('kvaR'), kvaS: sum('kvaS'), kvaT: sum('kvaT'), kvaTot: sum('kvaTot'),
+        freq: avg('freq'), kvaTot: sum('kvaTot'),
         kwR: sum('kwR'), kwS: sum('kwS'), kwT: sum('kwT'), kwTot: sum('kwTot'),
         kvarR: sum('kvarR'), kvarS: sum('kvarS'), kvarT: sum('kvarT'), kvarTot: sum('kvarTot'),
-        kwhTotal: sum('kwhTotal'), kvarhTotal: sum('kvarhTotal')
+        kwhTotal: sum('kwhTotal')
       };
     }
 
-    function pushLogEntry(areaKey, ts, idx = REALTIME_POINTS - 1, prepend = true) {
-      const inst = computeAreaInstant(areaKey, idx);
-      const areaName = areaKey === 'utility' ? 'Utility' : areaKey === 'beverage' ? 'Beverage' : 'Packaging';
-      const status = inst.pfAvg < 0.85 ? 'Cos φ Rendah' : (inst.vRS < 365 || inst.vRS > 398) ? 'Cek Tegangan' : 'Normal';
-      const entry = { ts, areaKey, areaName, vRN: inst.vRN, vSN: inst.vSN, vTN: inst.vTN, vRS: inst.vRS, vST: inst.vST, vRT: inst.vRT, iAvg: inst.iAvg, pfAvg: inst.pfAvg, kwTot: inst.kwTot, kwhTotal: inst.kwhTotal, status };
-      if (prepend) {
-        state.logs.unshift(entry);
-        if (state.logs.length > 60) state.logs.pop();
-      } else {
-        state.logs.push(entry);
-      }
-    }
-
-    function initData() {
-      ['utility', 'beverage', 'packaging'].forEach(k => { state.areas[k] = createInitialAreaSample(k); });
-      state.logs = [];
-      const now = Date.now();
-      for (let i = 5; i >= 0; i--) {
-        const ts = formatTime(new Date(now - i * 4000));
-        ['utility', 'beverage', 'packaging'].forEach(k => pushLogEntry(k, ts, Math.max(0, REALTIME_POINTS - 1 - i), false));
-      }
-    }
-
-    function tickSimulation() {
-      const ts = formatTime(new Date());
-      ['utility', 'beverage', 'packaging'].forEach(k => {
-        const a = state.areas[k], m = AREA_META[k];
-        a.labels.push(ts); a.labels.shift();
-        const step = (arr, base, spread, min, max, dec = 1) => {
-          const prev = arr[arr.length - 1];
-          arr.push(Number(Math.min(max, Math.max(min, prev + rand(-spread, spread) + (base - prev) * 0.15)).toFixed(dec)));
-          arr.shift();
-        };
-        step(a.ampR, m.baseAmp, 8, m.baseAmp * 0.7, m.baseAmp * 1.25);
-        step(a.ampS, m.baseAmp * 0.98, 8, m.baseAmp * 0.7, m.baseAmp * 1.25);
-        step(a.ampT, m.baseAmp * 1.01, 8, m.baseAmp * 0.7, m.baseAmp * 1.25);
-        step(a.vRN, m.baseLN, 1.3, 212, 232);
-        step(a.vSN, m.baseLN - 0.5, 1.3, 212, 232);
-        step(a.vTN, m.baseLN + 0.4, 1.3, 212, 232);
-        step(a.vRS, m.baseLL, 1.8, 370, 398);
-        step(a.vST, m.baseLL - 0.8, 1.8, 370, 398);
-        step(a.vRT, m.baseLL + 0.7, 1.8, 370, 398);
-        step(a.cosq, m.baseCosq, 0.008, 0.80, 0.99, 3);
-        a.pfR = Number(Math.min(0.99, Math.max(0.80, a.cosq[a.cosq.length - 1] + rand(-0.01, 0.01))).toFixed(3));
-        a.pfS = Number(Math.min(0.99, Math.max(0.80, a.cosq[a.cosq.length - 1] + rand(-0.01, 0.01))).toFixed(3));
-        a.pfT = Number(Math.min(0.99, Math.max(0.80, a.cosq[a.cosq.length - 1] + rand(-0.01, 0.01))).toFixed(3));
-        a.freq = Number((50 + rand(-0.08, 0.08)).toFixed(2));
-        const hArr = a.energyByRange.harian.data;
-        hArr[hArr.length - 1] += Math.round(rand(0, 2));
-        pushLogEntry(k, ts, REALTIME_POINTS - 1, true);
-      });
-      syncTodayBillingRow();
-      renderAll();
-    }
-
-    // =========================================================================
-    // CHART.JS (Dark Fusion Smart Palette)
-    // =========================================================================
     let charts = {};
-    const DARK_TICK = '#94a7c8';
-    const DARK_GRID = 'rgba(148, 163, 184, 0.12)';
-
-    function darkLineOpts(unit, minY, maxY, showLegend = true) {
-      return {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 220 },
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: {
-            display: showLegend,
-            position: 'top',
-            labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, color: '#cbd5e1', font: { size: 11 } }
-          },
-          tooltip: {
-            backgroundColor: '#0f172a',
-            borderColor: 'rgba(76,229,196,0.4)',
-            borderWidth: 1,
-            callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} ${unit}` }
-          }
-        },
-        scales: {
-          x: { ticks: { color: DARK_TICK, font: { size: 10 }, maxRotation: 0, autoSkipPadding: 14 }, grid: { display: false } },
-          y: { min: minY, max: maxY, ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { color: DARK_GRID } }
-        }
-      };
-    }
+    const DARK_TICK = '#94a7c8', DARK_GRID = 'rgba(148,163,184,0.12)';
+    const lineOpts = (unit, minY, maxY, legend = true) => ({
+      responsive: true, maintainAspectRatio: false, animation: { duration: 180 },
+      plugins: { legend: { display: legend, labels: { color: '#cbd5e1', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: DARK_TICK, font: { size: 10 }, maxRotation: 0, autoSkipPadding: 14 }, grid: { display: false } },
+        y: { min: minY, max: maxY, ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { color: DARK_GRID } }
+      }
+    });
+    const makeHalfGauge = (id, color) => new Chart(document.getElementById(id), {
+      type: 'doughnut',
+      data: { datasets: [{ data: [0, 100], backgroundColor: [color, 'rgba(148,163,184,0.2)'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '76%', rotation: -90, circumference: 180, plugins: { legend: { display: false }, tooltip: { enabled: false } }, animation: { duration: 220 } }
+    });
 
     function initCharts() {
-      // Hero 1: Cost Predicted Donut (Mint LWBP + Yellow WBP)
       charts.costDonut = new Chart(document.getElementById('costDonutChart'), {
         type: 'doughnut',
-        data: {
-          labels: ['LWBP', 'WBP'],
-          datasets: [{ data: [75, 25], backgroundColor: ['#4ce5c4', '#f9df4b'], borderWidth: 0 }]
-        },
+        data: { labels: ['LWBP', 'WBP'], datasets: [{ data: [1, 1], backgroundColor: ['#4ce5c4', '#f9df4b'], borderWidth: 0 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '76%', plugins: { legend: { display: false } } }
       });
-
-      // Hero 2: Change in Cost (2 Bars)
       charts.changeCost = new Chart(document.getElementById('changeCostChart'), {
         type: 'bar',
-        data: {
-          labels: ['Lalu', 'Ini'],
-          datasets: [{ data: [100, 105], backgroundColor: ['#3b7d8c', '#4ce5c4'], borderRadius: 2, barPercentage: 0.62 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => fmtRpShort(ctx.parsed.y) } }
-          },
-          scales: {
-            x: { ticks: { color: '#dce6f5', font: { size: 11 } }, grid: { display: false } },
-            y: {
-              ticks: { color: DARK_TICK, font: { size: 10 }, callback: (v) => `${(v / 1e6).toFixed(0)}Jt` },
-              grid: { color: DARK_GRID, borderDash: [4, 4] }
-            }
-          }
-        }
+        data: { labels: ['Lalu', 'Ini'], datasets: [{ data: [0, 0], backgroundColor: ['#3b7d8c', '#4ce5c4'], borderRadius: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#dce6f5' }, grid: { display: false } }, y: { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } } }
       });
-
-      // Hero 3: Usage Estimate Split Area (Coral Actual / Indigo Predicted)
       charts.usageEst = new Chart(document.getElementById('usageEstimateChart'), {
         type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            { label: 'Actual', data: [], borderColor: '#e6436e', backgroundColor: 'rgba(230,67,110,0.72)', fill: 'origin', tension: 0.28, pointRadius: [], pointBackgroundColor: '#e6436e', pointBorderColor: '#ffffff', pointBorderWidth: 2 },
-            { label: 'Predicted', data: [], borderColor: '#4e6bc4', backgroundColor: 'rgba(47,69,132,0.78)', fill: 'origin', tension: 0.28, pointRadius: [], pointBackgroundColor: '#e6436e', pointBorderColor: '#ffffff', pointBorderWidth: 2 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: DARK_TICK, font: { size: 10 }, callback: (v) => `${(v / 1000).toFixed(0)}k` }, grid: { color: DARK_GRID } }
-          }
-        }
+        data: { labels: [], datasets: [{ data: [], borderColor: '#e6436e', backgroundColor: 'rgba(230,67,110,0.45)', fill: 'origin', tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: DARK_TICK }, grid: { display: false } }, y: { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } } }
       });
-
-      // Hero 4: Active Areas / Equipment Purple Horizontal Bar
       charts.activeLoad = new Chart(document.getElementById('activeLoadChart'), {
         type: 'bar',
-        data: { labels: [], datasets: [{ data: [], backgroundColor: '#9326c9', borderRadius: 2, barThickness: 18 }] },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x.toFixed(1)} kW` } }
-          },
-          scales: {
-            x: { ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { color: DARK_GRID } },
-            y: { ticks: { color: '#dce6f5', font: { size: 11 } }, grid: { display: false } }
-          }
-        }
+        data: { labels: ['Utility', 'Beverage', 'Packaging'], datasets: [{ data: [0, 0, 0], backgroundColor: '#9326c9', borderRadius: 2 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } }, y: { ticks: { color: '#dce6f5' }, grid: { display: false } } } }
       });
-
-      // Hero 5: Cos Q Gauge Ring (Mint Teal)
       charts.cosqGauge = new Chart(document.getElementById('cosqGaugeChart'), {
         type: 'doughnut',
-        data: { datasets: [{ data: [90, 10], backgroundColor: ['#4ce5c4', 'rgba(148,163,184,0.22)'], borderWidth: 0 }] },
+        data: { datasets: [{ data: [0, 100], backgroundColor: ['#4ce5c4', 'rgba(148,163,184,0.22)'], borderWidth: 0 }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '78%', rotation: -125, circumference: 250, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
-      });
-
-      // Core 1: Energy Usage Bar (Mint LWBP / Yellow WBP)
-      charts.energyUsage = new Chart(document.getElementById('energyUsageChart'), {
-        type: 'bar',
-        data: { labels: [], datasets: [{ label: 'kWh', data: [], backgroundColor: '#4ce5c4', borderRadius: 3 }] },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => {
-                  const val = ctx.parsed.y;
-                  if (state.range === 'harian') {
-                    const wbp = isWbpHour(ctx.dataIndex);
-                    const rate = wbp ? state.tariffWBP : state.tariffLWBP;
-                    return `${wbp ? 'WBP' : 'LWBP'}: ${val.toLocaleString('id-ID')} kWh (Rp ${fmtInt(val * rate)})`;
-                  }
-                  return `${val.toLocaleString('id-ID')} kWh`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: { ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: DARK_TICK, font: { size: 10 } }, grid: { color: DARK_GRID } }
-          }
-        }
-      });
-
-      // Core 2: Ampere R/S/T
-      charts.ampere = new Chart(document.getElementById('ampereChart'), {
-        type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            { label: 'Phase R', data: [], borderColor: '#4ce5c4', borderWidth: 2, tension: 0.3, pointRadius: 2 },
-            { label: 'Phase S', data: [], borderColor: '#f9df4b', borderWidth: 2, tension: 0.3, pointRadius: 2 },
-            { label: 'Phase T', data: [], borderColor: '#e6436e', borderWidth: 2, tension: 0.3, pointRadius: 2 }
-          ]
-        },
-        options: darkLineOpts('A')
-      });
-
-      // Core 3: Voltage L-N
-      charts.voltageLN = new Chart(document.getElementById('voltageLNChart'), {
-        type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            { label: 'R-N', data: [], borderColor: '#4ce5c4', borderWidth: 2, tension: 0.3, pointRadius: 2 },
-            { label: 'S-N', data: [], borderColor: '#f9df4b', borderWidth: 2, tension: 0.3, pointRadius: 2 },
-            { label: 'T-N', data: [], borderColor: '#e6436e', borderWidth: 2, tension: 0.3, pointRadius: 2 }
-          ]
-        },
-        options: darkLineOpts('V', 205, 240)
-      });
-
-      // Core 4: Cos Q Trend
-      charts.cosq = new Chart(document.getElementById('cosqChart'), {
-        type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            { label: 'Cos φ Avg', data: [], borderColor: '#4ce5c4', backgroundColor: 'rgba(76,229,196,0.12)', fill: true, borderWidth: 2, tension: 0.3, pointRadius: 2.5 },
-            { label: 'Batas PLN (0.85)', data: [], borderColor: '#e6436e', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0 }
-          ]
-        },
-        options: darkLineOpts('', 0.78, 1.0)
-      });
-
-      // Core 5: Voltage 3-Phase L-L (3 Stacked Individual Charts)
-      charts.vRS = new Chart(document.getElementById('voltageRSChart'), {
-        type: 'line',
-        data: { labels: [], datasets: [{ label: 'R-S', data: [], borderColor: '#4ce5c4', backgroundColor: 'rgba(76,229,196,0.14)', fill: true, borderWidth: 2, tension: 0.3, pointRadius: 2.5 }] },
-        options: darkLineOpts('V', 365, 405, false)
-      });
-      charts.vST = new Chart(document.getElementById('voltageSTChart'), {
-        type: 'line',
-        data: { labels: [], datasets: [{ label: 'S-T', data: [], borderColor: '#f9df4b', backgroundColor: 'rgba(249,223,75,0.14)', fill: true, borderWidth: 2, tension: 0.3, pointRadius: 2.5 }] },
-        options: darkLineOpts('V', 365, 405, false)
-      });
-      // Power Meter Live: 6 Half-Doughnut Gauges (180° Semi-Circle)
-      const makeHalfGauge = (id, color) => new Chart(document.getElementById(id), {
-        type: 'doughnut',
-        data: {
-          datasets: [{
-            data: [50, 50],
-            backgroundColor: [color, 'rgba(148,163,184,0.20)'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '76%',
-          rotation: -90,
-          circumference: 180,
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
-          animation: { duration: 300 }
-        }
       });
       charts.pmLN = makeHalfGauge('pmGaugeLN', '#4ce5c4');
       charts.pmLL = makeHalfGauge('pmGaugeLL', '#f9df4b');
@@ -1588,140 +849,137 @@
       charts.pmKVAr = makeHalfGauge('pmGaugeKVAr', '#e6436e');
       charts.pmKVA = makeHalfGauge('pmGaugeKVA', '#f5c542');
 
-      charts.vRT = new Chart(document.getElementById('voltageRTChart'), {
+      charts.energyUsage = new Chart(document.getElementById('energyUsageChart'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{ label: 'kWh', data: [], backgroundColor: '#4ce5c4', borderRadius: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: DARK_TICK }, grid: { display: false } }, y: { ticks: { color: DARK_TICK }, grid: { color: DARK_GRID } } } }
+      });
+      charts.ampere = new Chart(document.getElementById('ampereChart'), {
         type: 'line',
-        data: { labels: [], datasets: [{ label: 'R-T', data: [], borderColor: '#e6436e', backgroundColor: 'rgba(230,67,110,0.16)', fill: true, borderWidth: 2, tension: 0.3, pointRadius: 2.5 }] },
-        options: darkLineOpts('V', 365, 405, false)
+        data: { labels: [], datasets: [{ label: 'R', data: [], borderColor: '#4ce5c4', tension: 0.3 }, { label: 'S', data: [], borderColor: '#f9df4b', tension: 0.3 }, { label: 'T', data: [], borderColor: '#e6436e', tension: 0.3 }] },
+        options: lineOpts('A')
+      });
+      charts.voltageLN = new Chart(document.getElementById('voltageLNChart'), {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'R-N', data: [], borderColor: '#4ce5c4', tension: 0.3 }, { label: 'S-N', data: [], borderColor: '#f9df4b', tension: 0.3 }, { label: 'T-N', data: [], borderColor: '#e6436e', tension: 0.3 }] },
+        options: lineOpts('V', 0, 14000)
+      });
+      charts.cosq = new Chart(document.getElementById('cosqChart'), {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'Cos φ', data: [], borderColor: '#4ce5c4', tension: 0.3 }, { label: 'Batas PLN', data: [], borderColor: '#e6436e', borderDash: [5, 5], pointRadius: 0 }] },
+        options: lineOpts('', 0, 1)
+      });
+      charts.vRS = new Chart(document.getElementById('voltageRSChart'), { type: 'line', data: { labels: [], datasets: [{ label: 'R-S', data: [], borderColor: '#4ce5c4', fill: true, backgroundColor: 'rgba(76,229,196,0.14)', tension: 0.3 }] }, options: lineOpts('V', 0, 24000, false) });
+      charts.vST = new Chart(document.getElementById('voltageSTChart'), { type: 'line', data: { labels: [], datasets: [{ label: 'S-T', data: [], borderColor: '#f9df4b', fill: true, backgroundColor: 'rgba(249,223,75,0.14)', tension: 0.3 }] }, options: lineOpts('V', 0, 24000, false) });
+      charts.vRT = new Chart(document.getElementById('voltageRTChart'), { type: 'line', data: { labels: [], datasets: [{ label: 'R-T', data: [], borderColor: '#e6436e', fill: true, backgroundColor: 'rgba(230,67,110,0.14)', tension: 0.3 }] }, options: lineOpts('V', 0, 24000, false) });
+
+      charts.pressureHalf = makeHalfGauge('pressureHalfGauge', '#f59e0b');
+      charts.pressureTrend = new Chart(document.getElementById('pressureTrendChart'), {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'Pressure (bar)', data: [], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.16)', fill: true, tension: 0.3 }, { label: 'Max Scale', data: [], borderColor: '#e6436e', borderDash: [6, 5], pointRadius: 0 }] },
+        options: lineOpts('bar', 0, 9.5)
       });
     }
 
-    function getActiveSeries() {
-      if (state.view !== 'overview') {
-        const a = state.areas[state.view];
-        return {
-          labels: a.labels, ampR: a.ampR, ampS: a.ampS, ampT: a.ampT,
-          vRN: a.vRN, vSN: a.vSN, vTN: a.vTN, vRS: a.vRS, vST: a.vST, vRT: a.vRT, cosq: a.cosq,
-          energyLabels: a.energyByRange[state.range].labels, energyData: a.energyByRange[state.range].data
-        };
+    function renderPressureView() {
+      const ps = state.pressures[state.view];
+      const vals = ps.values, cur = vals[vals.length - 1] || 0;
+      const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      const minV = vals.length ? Math.min(...vals) : 0;
+      const maxV = vals.length ? Math.max(...vals) : 0;
+      const maxStr = ps.maxScale % 1 === 0 ? `${ps.maxScale}` : ps.maxScale.toFixed(1).replace('.', ',');
+
+      document.getElementById('pageTitle').textContent = `Trend ${ps.name}`;
+      document.getElementById('pageSubtitle').textContent = 'Surabaya Plant';
+      document.getElementById('pressureGaugeTitle').textContent = `Tekanan ${ps.name} Aktual`;
+      document.getElementById('pressureTrendTitle').textContent = `Grafik Trend ${ps.name} Real-Time`;
+      document.getElementById('pressureLogTitle').textContent = `Log Pembacaan ${ps.name} Terbaru`;
+      document.getElementById('pressureGaugeScaleSub').textContent = `bar • Max ${maxStr} bar`;
+      document.getElementById('pressureAxisMaxLbl').textContent = `${ps.maxScale.toFixed(1)} bar`;
+      document.getElementById('pressureTargetRange').textContent = `Normal: ${ps.minNormal}–${ps.maxNormal} bar`;
+      document.getElementById('pressureScaleBadge').textContent = `Skala 0 – ${maxStr} bar`;
+      document.getElementById('pKpiScaleMaxLbl').textContent = `Skala maks: ${maxStr} bar`;
+
+      document.getElementById('pressureLiveVal').textContent = cur.toFixed(2);
+      document.getElementById('pressureLiveBadge').textContent = `${cur.toFixed(2)} bar`;
+      document.getElementById('pKpiNow').textContent = `${cur.toFixed(2)} bar`;
+      document.getElementById('pKpiAvg').textContent = `${avg.toFixed(2)} bar`;
+      document.getElementById('pKpiMin').textContent = `${minV.toFixed(2)} bar`;
+      document.getElementById('pKpiMax').textContent = `${maxV.toFixed(2)} bar`;
+
+      const pill = document.getElementById('pressureStatusPill');
+      if (!state.fbConnected) {
+        pill.textContent = 'MENUNGGU DATA';
+        pill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400/15 text-amber-300';
+      } else {
+        const ok = cur >= ps.minNormal && cur <= ps.maxNormal;
+        pill.textContent = ok ? 'NORMAL' : 'WARNING';
+        pill.className = ok ? 'text-[10px] font-bold px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint' : 'text-[10px] font-bold px-2 py-0.5 rounded bg-fs-coral/20 text-fs-coral';
       }
-      const u = state.areas.utility, b = state.areas.beverage, p = state.areas.packaging;
-      const sumArr = (x, y, z) => x.map((v, i) => Number((v + y[i] + z[i]).toFixed(1)));
-      const avgArr = (x, y, z, d = 1) => x.map((v, i) => Number(((v + y[i] + z[i]) / 3).toFixed(d)));
-      return {
-        labels: u.labels,
-        ampR: sumArr(u.ampR, b.ampR, p.ampR), ampS: sumArr(u.ampS, b.ampS, p.ampS), ampT: sumArr(u.ampT, b.ampT, p.ampT),
-        vRN: avgArr(u.vRN, b.vRN, p.vRN), vSN: avgArr(u.vSN, b.vSN, p.vSN), vTN: avgArr(u.vTN, b.vTN, p.vTN),
-        vRS: avgArr(u.vRS, b.vRS, p.vRS), vST: avgArr(u.vST, b.vST, p.vST), vRT: avgArr(u.vRT, b.vRT, p.vRT),
-        cosq: avgArr(u.cosq, b.cosq, p.cosq, 3),
-        energyLabels: u.energyByRange[state.range].labels,
-        energyData: u.energyByRange[state.range].data.map((v, i) => v + b.energyByRange[state.range].data[i] + p.energyByRange[state.range].data[i])
-      };
+
+      charts.pressureHalf.data.datasets[0].data = [cur, Math.max(0, ps.maxScale - cur)];
+      charts.pressureHalf.data.datasets[0].backgroundColor = [ps.color, 'rgba(148,163,184,0.2)'];
+      charts.pressureHalf.update('none');
+
+      charts.pressureTrend.options.scales.y.max = ps.maxScale;
+      charts.pressureTrend.options.scales.y.ticks.stepSize = ps.step;
+      charts.pressureTrend.data.labels = ps.labels;
+      charts.pressureTrend.data.datasets[0].label = `${ps.name} (bar)`;
+      charts.pressureTrend.data.datasets[0].data = ps.values;
+      charts.pressureTrend.data.datasets[0].borderColor = ps.color;
+      charts.pressureTrend.data.datasets[0].backgroundColor = ps.fill;
+      charts.pressureTrend.data.datasets[1].data = ps.labels.map(() => ps.maxScale);
+      charts.pressureTrend.update('none');
+
+      document.getElementById('pressureLogBody').innerHTML = ps.logs.length
+        ? ps.logs.slice(0, 15).map(r => `<tr><td class="py-2 px-3 font-mono">${r.ts}</td><td class="py-2 px-3 font-semibold text-white">${r.source}</td><td class="py-2 px-3 tabular-nums font-bold" style="color:${ps.color}">${r.val.toFixed(2)} bar</td><td class="py-2 px-3">${ps.maxScale.toFixed(2)} bar</td><td class="py-2 px-3">${r.status}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="py-6 text-center text-slate-400">Menunggu data dari Firebase (ESP32)...</td></tr>';
     }
 
     function renderAll() {
+      const isPressure = Boolean(PRESSURE_META[state.view]);
+      document.getElementById('electricalView').classList.toggle('hidden', isPressure);
+      document.getElementById('pressureView').classList.toggle('hidden', !isPressure);
+      document.getElementById('electricHeaderControls').classList.toggle('hidden', isPressure);
+      document.getElementById('sidebarZoneBadge').classList.toggle('hidden', isPressure);
+      if (isPressure) { renderPressureView(); return; }
+
       const meta = AREA_META[state.view];
-      const mm = getMonthMeta(new Date());
-      const inst = state.view === 'overview' ? computeOverviewInstant() : computeAreaInstant(state.view);
-      const ser = getActiveSeries();
-      const mtd = getMonthlyBillingView(state.view);
-      const nowStr = formatTime(new Date());
+      const inst = state.view === 'overview' ? getOverviewInstant() : getAreaInstant(state.view);
       const nowWbp = isWbpHour(new Date().getHours());
-
-      // Header & Sidebar
       document.getElementById('pageTitle').textContent = meta.title;
-      document.getElementById('pageSubtitle').textContent = t(state.view === 'overview' ? 'subOverview' : state.view === 'utility' ? 'subUtility' : state.view === 'beverage' ? 'subBeverage' : 'subPackaging');
-      document.getElementById('powerMeterTitle').textContent = t(state.view === 'overview' ? 'meterOverview' : state.view === 'utility' ? 'meterUtility' : state.view === 'beverage' ? 'meterBeverage' : 'meterPackaging');
-      updateLiveClock();
-      /* updated every second by updateLiveClock() */
+      document.getElementById('pageSubtitle').textContent = state.view === 'overview' ? 'Surabaya Plant • Kubikel 20 kV' : `Surabaya Plant • Kubikel 20 kV • ${state.view.toUpperCase()}`;
+      document.getElementById('powerMeterTitle').textContent = state.view === 'overview' ? 'Power Meter Live — Kubikel 20 kV (Plant Total)' : `Power Meter Live — Kubikel 20 kV (${state.view.toUpperCase()})`;
+      document.getElementById('currentTariffBanner').innerHTML = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${nowWbp ? 'bg-fs-yellow text-slate-950' : 'bg-fs-mint text-slate-950'}">${nowWbp ? 'WBP' : 'LWBP'}</span> LWBP: <strong>Rp ${fmt(state.tariffLWBP, 2)}</strong> • WBP: <strong>Rp ${fmt(state.tariffWBP, 2)}</strong>`;
 
-      const zb = document.getElementById('sidebarZoneBadge');
-      zb.textContent = nowWbp ? t('activeWbp') : t('activeLwbp');
-      zb.className = nowWbp
-        ? 'mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-fs-yellow/20 text-fs-yellow inline-block'
-        : 'mt-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint inline-block';
-
-      document.getElementById('currentTariffBanner').innerHTML =
-        `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${nowWbp ? 'bg-fs-yellow text-slate-950' : 'bg-fs-mint text-slate-950'}">${nowWbp ? 'WBP' : 'LWBP'}</span>` +
-        `LWBP (22:00–18:00): <strong>Rp ${fmt(state.tariffLWBP, 2)}</strong> &bull; WBP (18:00–22:00): <strong>Rp ${fmt(state.tariffWBP, 2)}</strong>`;
-
-      // HERO 1: Estimasi Tagihan Donut
-      document.getElementById('heroBillingPeriod').textContent = `${mtd.daysLogged}/${mtd.daysInMonth} ${t('daysShort')}`;
-      document.getElementById('heroTotalCost').textContent = fmtRpShort(mtd.totalCost);
-      document.getElementById('heroLwbpVal').textContent = fmtRpShort(mtd.totalLwbpCost);
-      document.getElementById('heroWbpVal').textContent = fmtRpShort(mtd.totalWbpCost);
-      charts.costDonut.data.datasets[0].data = [Math.max(1, mtd.totalLwbpCost), Math.max(1, mtd.totalWbpCost)];
+      const keys = state.view === 'overview' ? ['utility', 'beverage', 'packaging'] : [state.view];
+      let totLwbpKwh = 0, totWbpKwh = 0, runCost = 0;
+      const bRows = (state.billingLedger?.days || []).map(d => {
+        let lk = 0, wk = 0;
+        keys.forEach(k => { lk += d.areas[k]?.lwbpKwh || 0; wk += d.areas[k]?.wbpKwh || 0; });
+        const lc = lk * state.tariffLWBP, wc = wk * state.tariffWBP, dc = lc + wc;
+        totLwbpKwh += lk; totWbpKwh += wk; runCost += dc;
+        return { ...d, lk, wk, lc, wc, dc, mtd: runCost };
+      });
+      const lwbpCost = totLwbpKwh * state.tariffLWBP, wbpCost = totWbpKwh * state.tariffWBP;
+      document.getElementById('heroBillingPeriod').textContent = `${bRows.length}/${state.billingLedger?.daysInMonth || 30} hr`;
+      document.getElementById('heroTotalCost').textContent = fmtRpShort(runCost);
+      document.getElementById('heroLwbpVal').textContent = fmtRpShort(lwbpCost);
+      document.getElementById('heroWbpVal').textContent = fmtRpShort(wbpCost);
+      charts.costDonut.data.datasets[0].data = [Math.max(1, lwbpCost), Math.max(1, wbpCost)];
       charts.costDonut.update('none');
 
-      // HERO 2: Change in Cost (Projected full month vs previous month benchmark)
-      const projectedCost = mtd.daysLogged > 0 ? (mtd.totalCost / mtd.daysLogged) * mtd.daysInMonth : 0;
-      const prevMonthCost = projectedCost * 0.948; // realistic -5.2% reference baseline
-      const deltaPct = prevMonthCost > 0 ? ((projectedCost - prevMonthCost) / prevMonthCost) * 100 : 0;
-      charts.changeCost.data.labels = [mm.prevShort, mm.shortMonth];
-      charts.changeCost.data.datasets[0].data = [Math.round(prevMonthCost), Math.round(projectedCost)];
-      charts.changeCost.update('none');
-      document.getElementById('costDeltaArrow').textContent = deltaPct >= 0 ? '▲' : '▼';
-      document.getElementById('costDeltaArrow').className = `text-2xl font-extrabold leading-none ${deltaPct >= 0 ? 'text-fs-coral' : 'text-fs-mint'}`;
-      document.getElementById('costDeltaPct').textContent = `${Math.abs(deltaPct).toFixed(2)}%`;
-      document.getElementById('costDeltaPct').className = `text-2xl font-extrabold tabular-nums mt-1 ${deltaPct >= 0 ? 'text-fs-coral' : 'text-fs-mint'}`;
-      document.getElementById('costDeltaLabel').textContent = deltaPct >= 0 ? t('projUp') : t('projDown');
-      document.getElementById('prevMonthCostLbl').textContent = `${mm.prevShort}: ${fmtRpShort(prevMonthCost)}`;
+      document.getElementById('billingSummaryTotal').textContent = `Rp ${fmtInt(runCost)}`;
+      document.getElementById('billingSummaryLwbp').textContent = `${fmtInt(totLwbpKwh)} kWh`;
+      document.getElementById('billingSummaryWbp').textContent = `${fmtInt(totWbpKwh)} kWh`;
+      document.getElementById('billingSummaryDays').textContent = `${bRows.length} / ${state.billingLedger?.daysInMonth || 30} Hari`;
+      document.getElementById('billingLogBody').innerHTML = bRows.map(r => `<tr><td class="py-2 px-3 font-semibold text-white">${r.label}</td><td class="py-2 px-3 tabular-nums">${fmtInt(r.lk)}</td><td class="py-2 px-3 tabular-nums text-fs-yellow">${fmtInt(r.wk)}</td><td class="py-2 px-3 tabular-nums">${fmtInt(r.lk + r.wk)}</td><td class="py-2 px-3 tabular-nums">Rp ${fmtInt(r.lc)}</td><td class="py-2 px-3 tabular-nums text-fs-yellow">Rp ${fmtInt(r.wc)}</td><td class="py-2 px-3 tabular-nums font-semibold">Rp ${fmtInt(r.dc)}</td><td class="py-2 px-3 tabular-nums font-bold text-fs-mint">Rp ${fmtInt(r.mtd)}</td><td class="py-2 px-3">${r.status}</td></tr>`).join('');
 
-      // HERO 3: Usage Estimate Split Area (Actual Till Now + Predicted End of Month)
-      const actualKwh = mtd.totalLwbpKwh + mtd.totalWbpKwh;
-      const avgDailyKwh = mtd.daysLogged > 0 ? actualKwh / mtd.daysLogged : 0;
-      const predKwh = avgDailyKwh * mtd.daysInMonth;
-      document.getElementById('usageTillNow').textContent = `${fmtInt(actualKwh)} kWh`;
-      document.getElementById('usagePredicted').textContent = `${fmtInt(predKwh)} kWh`;
-
-      const estLabels = [], estActual = [], estPred = [];
-      let cumKwh = 0;
-      for (let d = 1; d <= mtd.daysInMonth; d++) {
-        if (d === 1 || d % 6 === 0 || d === mtd.daysLogged || d === mtd.daysInMonth) {
-          estLabels.push(`${d} ${mm.shortMonth}`);
-        } else {
-          estLabels.push('');
-        }
-        if (d <= mtd.daysLogged) {
-          const row = mtd.rows[d - 1];
-          cumKwh += row ? row.totalKwh : avgDailyKwh;
-          estActual.push(Math.round(cumKwh));
-          estPred.push(d === mtd.daysLogged ? Math.round(cumKwh) : null);
-        } else {
-          cumKwh += avgDailyKwh;
-          estActual.push(null);
-          estPred.push(Math.round(cumKwh));
-        }
-      }
-      const milestoneRadii = estLabels.map((_, i) => {
-        const d = i + 1;
-        return (d === 7 || d === 14 || d === mtd.daysLogged || d === 28 || d === mtd.daysInMonth) ? 4.5 : 0;
-      });
-      charts.usageEst.data.labels = estLabels;
-      charts.usageEst.data.datasets[0].data = estActual;
-      charts.usageEst.data.datasets[0].pointRadius = milestoneRadii;
-      charts.usageEst.data.datasets[1].data = estPred;
-      charts.usageEst.data.datasets[1].pointRadius = milestoneRadii;
-      charts.usageEst.update('none');
-
-      // HERO 4: Active Areas / Equipment Purple Horizontal Bar
       document.getElementById('activeLoadTotal').textContent = `${fmt(inst.kwTot, 1)} kW`;
-      if (state.view === 'overview') {
-        document.getElementById('activeLoadTitle').textContent = t('activeLoadArea');
-        const uKw = computeAreaInstant('utility').kwTot;
-        const bKw = computeAreaInstant('beverage').kwTot;
-        const pKw = computeAreaInstant('packaging').kwTot;
-        charts.activeLoad.data.labels = ['Utility', 'Beverage', 'Packaging'];
-        charts.activeLoad.data.datasets[0].data = [Number(uKw.toFixed(1)), Number(bKw.toFixed(1)), Number(pKw.toFixed(1))];
-      } else {
-        document.getElementById('activeLoadTitle').textContent = t('activeLoadEquip');
-        const prof = EQUIPMENT_PROFILES[state.view];
-        charts.activeLoad.data.labels = prof.map(x => x.name);
-        charts.activeLoad.data.datasets[0].data = prof.map(x => Number((inst.kwTot * x.ratio).toFixed(1)));
-      }
+      charts.activeLoad.data.datasets[0].data = [getAreaInstant('utility').kwTot, getAreaInstant('beverage').kwTot, getAreaInstant('packaging').kwTot];
       charts.activeLoad.update('none');
 
-      // HERO 5: Cos Q Gauge
-      const vaPct = Math.min(100, Math.round((inst.kvaTot / meta.capacityKVA) * 100));
+      const vaPct = Math.min(100, Math.round((inst.kvaTot / meta.capKVA) * 100));
       document.getElementById('heroCosqVal').textContent = fmt(inst.pfAvg, 3);
       document.getElementById('heroVaPct').textContent = `VA Usage ${vaPct}%`;
       document.getElementById('heroFreqBadge').textContent = `${fmt(inst.freq, 2)} Hz`;
@@ -1731,315 +989,226 @@
       charts.cosqGauge.data.datasets[0].data = [Math.round(inst.pfAvg * 100), Math.max(0, 100 - Math.round(inst.pfAvg * 100))];
       charts.cosqGauge.update('none');
 
-      // HERO 6: LWBP / WBP / CO2 Bars
-      const totMtdKwh = Math.max(1, actualKwh);
-      const lwbpPct = Math.round((mtd.totalLwbpKwh / totMtdKwh) * 100);
-      const wbpPct = Math.max(0, 100 - lwbpPct);
-      const co2Now = actualKwh * 0.85;
-      const co2Pred = predKwh * 0.85;
-      document.getElementById('heroKvarhBadge').textContent = `${fmtInt(inst.kvarhTotal)} kVARh`;
-      document.getElementById('barLwbpText').textContent = `${fmtInt(mtd.totalLwbpKwh)} kWh (${lwbpPct}%)`;
-      document.getElementById('barLwbpFill').style.width = `${lwbpPct}%`;
-      document.getElementById('barWbpText').textContent = `${fmtInt(mtd.totalWbpKwh)} kWh (${wbpPct}%)`;
-      document.getElementById('barWbpFill').style.width = `${wbpPct}%`;
-      document.getElementById('barCo2Text').textContent = `${fmtInt(co2Now)} kg CO₂`;
-      document.getElementById('barCo2Fill').style.width = `${Math.min(100, Math.round((co2Now / Math.max(1, co2Pred)) * 100))}%`;
-      document.getElementById('barCo2Pred').textContent = `Predicted: ${fmtInt(co2Pred)} kg CO₂`;
-
-      // Power Meter Live (6 Half-Doughnut Gauges)
-      const avgLN = (inst.vRN + inst.vSN + inst.vTN) / 3;
-      const avgLL = (inst.vRS + inst.vST + inst.vRT) / 3;
-      const maxAmp = state.view === 'overview' ? 1500 : AREA_META[state.view].baseAmp * 1.4;
-      const maxKW = meta.capacityKW;
-      const maxKVA = meta.capacityKVA;
-      const maxKVAr = maxKVA * 0.65;
-
-      const setHalfGauge = (ch, val, max) => {
-        const pct = Math.max(0, Math.min(100, (val / Math.max(1, max)) * 100));
-        ch.data.datasets[0].data = [pct, Math.max(0, 100 - pct)];
-        ch.update('none');
-      };
-
-      setHalfGauge(charts.pmLN, avgLN, 250);
-      setHalfGauge(charts.pmLL, avgLL, 420);
-      setHalfGauge(charts.pmAmp, inst.iAvg, maxAmp);
-      setHalfGauge(charts.pmKW, inst.kwTot, maxKW);
-      setHalfGauge(charts.pmKVAr, inst.kvarTot, maxKVAr);
-      setHalfGauge(charts.pmKVA, inst.kvaTot, maxKVA);
+      const setHG = (ch, v, m) => { const p = Math.max(0, Math.min(100, (v / Math.max(1, m)) * 100)); ch.data.datasets[0].data = [p, 100 - p]; ch.update('none'); };
+      const avgLN = (inst.vRN + inst.vSN + inst.vTN) / 3, avgLL = (inst.vRS + inst.vST + inst.vRT) / 3;
+      setHG(charts.pmLN, avgLN, 14000); setHG(charts.pmLL, avgLL, 24000); setHG(charts.pmAmp, inst.iAvg, meta.maxAmp);
+      setHG(charts.pmKW, inst.kwTot, meta.capKW); setHG(charts.pmKVAr, inst.kvarTot, meta.capKVA * 0.65); setHG(charts.pmKVA, inst.kvaTot, meta.capKVA);
 
       document.getElementById('pmFreqPill').textContent = `${fmt(inst.freq, 2)} Hz`;
-      document.getElementById('pmAvgLN').textContent = fmt(avgLN, 1);
-      document.getElementById('pmAvgLL').textContent = fmt(avgLL, 1);
-      document.getElementById('vRN').textContent = fmt(inst.vRN, 1);
-      document.getElementById('vSN').textContent = fmt(inst.vSN, 1);
-      document.getElementById('vTN').textContent = fmt(inst.vTN, 1);
-      document.getElementById('vRS').textContent = fmt(inst.vRS, 1);
-      document.getElementById('vST').textContent = fmt(inst.vST, 1);
-      document.getElementById('vRT').textContent = fmt(inst.vRT, 1);
-      document.getElementById('iR').textContent = fmt(inst.iR, 1);
-      document.getElementById('iS').textContent = fmt(inst.iS, 1);
-      document.getElementById('iT').textContent = fmt(inst.iT, 1);
-      document.getElementById('iAvg').textContent = fmt(inst.iAvg, 1);
-      document.getElementById('meterFreq').textContent = `${fmt(inst.freq, 2)} Hz`;
-      document.getElementById('kwRS').textContent = `${fmt(inst.kwR, 0)}/${fmt(inst.kwS, 0)}`;
-      document.getElementById('kwT').textContent = fmt(inst.kwT, 0);
-      document.getElementById('kwTot').textContent = fmt(inst.kwTot, 1);
-      document.getElementById('kvarRS').textContent = `${fmt(inst.kvarR, 0)}/${fmt(inst.kvarS, 0)}`;
-      document.getElementById('kvarT').textContent = fmt(inst.kvarT, 0);
-      document.getElementById('kvarTot').textContent = fmt(inst.kvarTot, 1);
-      document.getElementById('kvaTot').textContent = fmt(inst.kvaTot, 1);
-      document.getElementById('pmKvaPct').textContent = `${vaPct}%`;
+      document.getElementById('pmAvgLN').textContent = fmt(avgLN / 1000, 2); document.getElementById('pmAvgLL').textContent = fmt(avgLL / 1000, 2);
+      document.getElementById('vRN').textContent = fmt(inst.vRN / 1000, 2); document.getElementById('vSN').textContent = fmt(inst.vSN / 1000, 2); document.getElementById('vTN').textContent = fmt(inst.vTN / 1000, 2);
+      document.getElementById('vRS').textContent = fmt(inst.vRS / 1000, 2); document.getElementById('vST').textContent = fmt(inst.vST / 1000, 2); document.getElementById('vRT').textContent = fmt(inst.vRT / 1000, 2);
+      document.getElementById('iR').textContent = fmt(inst.iR, 1); document.getElementById('iS').textContent = fmt(inst.iS, 1); document.getElementById('iT').textContent = fmt(inst.iT, 1); document.getElementById('iAvg').textContent = fmt(inst.iAvg, 1);
+      document.getElementById('kwRS').textContent = `${fmt(inst.kwR, 0)}/${fmt(inst.kwS, 0)}`; document.getElementById('kwT').textContent = fmt(inst.kwT, 0); document.getElementById('kwTot').textContent = fmt(inst.kwTot, 1);
+      document.getElementById('kvarRS').textContent = `${fmt(inst.kvarR, 0)}/${fmt(inst.kvarS, 0)}`; document.getElementById('kvarT').textContent = fmt(inst.kvarT, 0); document.getElementById('kvarTot').textContent = fmt(inst.kvarTot, 1);
+      document.getElementById('kvaTot').textContent = fmt(inst.kvaTot, 1); document.getElementById('meterFreq').textContent = `${fmt(inst.freq, 2)} Hz`; document.getElementById('pmKvaPct').textContent = `${vaPct}%`;
 
-      // Section Badges
+      const ref = state.areas[state.view === 'overview' ? 'utility' : state.view];
+      charts.energyUsage.data.labels = ref.energyByRange[state.range].labels;
+      charts.energyUsage.data.datasets[0].data = ref.energyByRange[state.range].data;
+      charts.energyUsage.update('none');
+      charts.ampere.data.labels = ref.labels; charts.ampere.data.datasets[0].data = ref.ampR; charts.ampere.data.datasets[1].data = ref.ampS; charts.ampere.data.datasets[2].data = ref.ampT; charts.ampere.update('none');
+      charts.voltageLN.data.labels = ref.labels; charts.voltageLN.data.datasets[0].data = ref.vRN; charts.voltageLN.data.datasets[1].data = ref.vSN; charts.voltageLN.data.datasets[2].data = ref.vTN; charts.voltageLN.update('none');
+      charts.cosq.data.labels = ref.labels; charts.cosq.data.datasets[0].data = ref.cosq; charts.cosq.data.datasets[1].data = ref.labels.map(() => 0.85); charts.cosq.update('none');
+      charts.vRS.data.labels = ref.labels; charts.vRS.data.datasets[0].data = ref.vRS; charts.vRS.update('none');
+      charts.vST.data.labels = ref.labels; charts.vST.data.datasets[0].data = ref.vST; charts.vST.update('none');
+      charts.vRT.data.labels = ref.labels; charts.vRT.data.datasets[0].data = ref.vRT; charts.vRT.update('none');
       document.getElementById('energyBadge').textContent = `${fmtInt(inst.kwhTotal)} kWh`;
       document.getElementById('ampBadge').textContent = `Avg ${fmt(inst.iAvg, 1)} A`;
-      document.getElementById('vlnBadge').textContent = `Avg ${fmt((inst.vRN + inst.vSN + inst.vTN) / 3, 1)} V`;
+      document.getElementById('vlnBadge').textContent = `Avg ${fmt(avgLN, 1)} V`;
       document.getElementById('cosqBadge').textContent = `Cos φ ${fmt(inst.pfAvg, 3)}`;
-      document.getElementById('liveRS').textContent = `${fmt(inst.vRS, 1)} V`;
-      document.getElementById('liveST').textContent = `${fmt(inst.vST, 1)} V`;
-      document.getElementById('liveRT').textContent = `${fmt(inst.vRT, 1)} V`;
+      document.getElementById('liveRS').textContent = `${fmt(inst.vRS, 1)} V`; document.getElementById('liveST').textContent = `${fmt(inst.vST, 1)} V`; document.getElementById('liveRT').textContent = `${fmt(inst.vRT, 1)} V`;
 
-      // Core Charts Update
-      charts.energyUsage.data.labels = ser.energyLabels;
-      charts.energyUsage.data.datasets[0].data = ser.energyData;
-      charts.energyUsage.data.datasets[0].backgroundColor = state.range === 'harian'
-        ? ser.energyLabels.map((_, idx) => isWbpHour(idx) ? '#f9df4b' : '#4ce5c4')
-        : '#4ce5c4';
-      charts.energyUsage.update('none');
-
-      charts.ampere.data.labels = ser.labels;
-      charts.ampere.data.datasets[0].data = ser.ampR;
-      charts.ampere.data.datasets[1].data = ser.ampS;
-      charts.ampere.data.datasets[2].data = ser.ampT;
-      charts.ampere.update('none');
-
-      charts.voltageLN.data.labels = ser.labels;
-      charts.voltageLN.data.datasets[0].data = ser.vRN;
-      charts.voltageLN.data.datasets[1].data = ser.vSN;
-      charts.voltageLN.data.datasets[2].data = ser.vTN;
-      charts.voltageLN.update('none');
-
-      charts.cosq.data.labels = ser.labels;
-      charts.cosq.data.datasets[0].data = ser.cosq;
-      charts.cosq.data.datasets[1].data = ser.labels.map(() => 0.85);
-      charts.cosq.update('none');
-
-      charts.vRS.data.labels = ser.labels; charts.vRS.data.datasets[0].data = ser.vRS; charts.vRS.update('none');
-      charts.vST.data.labels = ser.labels; charts.vST.data.datasets[0].data = ser.vST; charts.vST.update('none');
-      charts.vRT.data.labels = ser.labels; charts.vRT.data.datasets[0].data = ser.vRT; charts.vRT.update('none');
-
-      // Daily Billing Log Table
-      document.getElementById('billingMonthBadge').textContent = `${mtd.monthLabel} • Cut-Off 24:00 WIB`;
-      document.getElementById('billingSummaryTotal').textContent = `Rp ${fmtInt(mtd.totalCost)}`;
-      document.getElementById('billingSummaryLwbp').textContent = `${fmtInt(mtd.totalLwbpKwh)} kWh`;
-      document.getElementById('billingSummaryWbp').textContent = `${fmtInt(mtd.totalWbpKwh)} kWh`;
-      document.getElementById('billingSummaryDays').textContent = `${mtd.daysLogged} / ${mtd.daysInMonth} ${t('daysUnit')}`;
-
-      document.getElementById('billingLogBody').innerHTML = [...mtd.rows].reverse().map(r => {
-        const isRun = r.status !== 'Cut-Off 24:00';
-        const pill = isRun
-          ? 'bg-fs-mint/15 text-fs-mint'
-          : 'bg-white/10 text-slate-300';
-        return `
-          <tr class="${isRun ? 'bg-fs-mint/5' : ''} hover:bg-white/5 transition">
-            <td class="py-2 px-3 font-semibold text-white">${r.label}</td>
-            <td class="py-2 px-3 tabular-nums">${fmtInt(r.lwbpKwh)}</td>
-            <td class="py-2 px-3 tabular-nums text-fs-yellow font-semibold">${fmtInt(r.wbpKwh)}</td>
-            <td class="py-2 px-3 tabular-nums font-semibold">${fmtInt(r.totalKwh)}</td>
-            <td class="py-2 px-3 tabular-nums">Rp ${fmtInt(r.lwbpCost)}</td>
-            <td class="py-2 px-3 tabular-nums text-fs-yellow">Rp ${fmtInt(r.wbpCost)}</td>
-            <td class="py-2 px-3 tabular-nums font-semibold text-white">Rp ${fmtInt(r.dailyCost)}</td>
-            <td class="py-2 px-3 tabular-nums font-bold text-fs-mint">Rp ${fmtInt(r.mtdCost)}</td>
-            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${pill}">${r.status === 'Cut-Off 24:00' ? 'Cut-Off 24:00' : t('running')}</span></td>
-          </tr>`;
-      }).join('');
-
-      // Live Sensor Log Table
-      const filteredLogs = state.view === 'overview' ? state.logs.slice(0, 10) : state.logs.filter(l => l.areaKey === state.view).slice(0, 10);
-      document.getElementById('logTableBody').innerHTML = filteredLogs.map(row => `
-        <tr class="hover:bg-white/5 transition">
-          <td class="py-2 px-3 font-mono">${row.ts}</td>
-          <td class="py-2 px-3 font-semibold text-white">${row.areaName}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.vRN, 1)}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.vSN, 1)}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.vTN, 1)}</td>
-          <td class="py-2 px-3 tabular-nums font-semibold text-fs-mint">${fmt(row.vRS, 1)}</td>
-          <td class="py-2 px-3 tabular-nums font-semibold text-fs-yellow">${fmt(row.vST, 1)}</td>
-          <td class="py-2 px-3 tabular-nums font-semibold text-fs-coral">${fmt(row.vRT, 1)}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.iAvg, 1)}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.pfAvg, 3)}</td>
-          <td class="py-2 px-3 tabular-nums">${fmt(row.kwTot, 1)}</td>
-          <td class="py-2 px-3 tabular-nums font-semibold">${fmtInt(row.kwhTotal)}</td>
-          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.status === 'Normal' ? 'bg-fs-mint/15 text-fs-mint' : 'bg-fs-coral/20 text-fs-coral'}">${row.status}</span></td>
-        </tr>`).join('');
+      document.getElementById('logTableBody').innerHTML = state.logs.length
+        ? state.logs.slice(0, 10).map(r => `<tr><td class="py-2 px-3 font-mono">${r.ts}</td><td class="py-2 px-3">${r.areaName}</td><td class="py-2 px-3">${fmt(r.vRN, 1)}</td><td class="py-2 px-3">${fmt(r.vSN, 1)}</td><td class="py-2 px-3">${fmt(r.vTN, 1)}</td><td class="py-2 px-3">${fmt(r.vRS, 1)}</td><td class="py-2 px-3">${fmt(r.vST, 1)}</td><td class="py-2 px-3">${fmt(r.vRT, 1)}</td><td class="py-2 px-3">${fmt(r.iAvg, 1)}</td><td class="py-2 px-3">${fmt(r.pfAvg, 3)}</td><td class="py-2 px-3">${fmt(r.kwTot, 1)}</td><td class="py-2 px-3">${fmtInt(r.kwhTotal)}</td><td class="py-2 px-3">${r.status}</td></tr>`).join('')
+        : '<tr><td colspan="13" class="py-6 text-center text-slate-400">Menunggu data sensor dari Firebase (ESP32)...</td></tr>';
     }
 
-    function switchView(view) {
-      state.view = view;
-      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
-      closeDrawer();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function updateConnUI(connected) {
+      state.fbConnected = connected;
+      const lbl = document.getElementById('liveLabel');
+      const dot = document.getElementById('liveDot');
+      const btn = document.getElementById('toggleLiveBtn');
+      const sb = document.getElementById('sidebarStatusPill');
+      lbl.textContent = connected ? 'ESP32: ONLINE' : 'MENUNGGU FIREBASE';
+      dot.className = connected ? 'w-2 h-2 rounded-full bg-fs-mint pulse-mint' : 'w-2 h-2 rounded-full bg-amber-300';
+      btn.className = connected
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-fs-mint/15 text-fs-mint border border-fs-mint/35 transition'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35 transition';
+      sb.className = connected ? 'inline-flex items-center gap-1.5 text-fs-mint font-bold' : 'inline-flex items-center gap-1.5 text-amber-300 font-bold';
+      sb.innerHTML = connected ? '<span class="w-2 h-2 rounded-full bg-fs-mint pulse-mint"></span>ONLINE' : '<span class="w-2 h-2 rounded-full bg-amber-300"></span>OFFLINE';
     }
 
-    function openDrawer() {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('drawerOverlay').classList.remove('hidden');
-    }
-
-    function closeDrawer() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('drawerOverlay').classList.add('hidden');
-    }
-
-    async function downloadDashboardImage() {
-      if (typeof html2canvas === 'undefined') {
-        showToast(t('imgFail'));
-        return;
+    function disconnectFirebase(notify = false) {
+      if (state.fbDb) {
+        try {
+          ['utility', 'beverage', 'packaging'].forEach(k => state.fbDb.ref(`areas/${k}`).off());
+          Object.keys(PRESSURE_META).forEach(pk => state.fbDb.ref(`pressures/${pk}`).off());
+        } catch (e) {}
       }
-      showToast(t('imgSaving'));
-      const target = document.body;
+      state.fbDb = null;
+      updateConnUI(false);
+      if (notify) showToast('Koneksi Firebase diputus');
+    }
+
+    function connectFirebase(cfg) {
+      if (!cfg?.databaseURL || typeof firebase === 'undefined') {
+        showToast('Database URL wajib diisi');
+        return false;
+      }
       try {
-        const canvas = await html2canvas(target, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#182342',
-          logging: false,
-          ignoreElements: (el) => el.id === 'toast' || el.id === 'tariffModal'
+        disconnectFirebase(false);
+        const existing = firebase.apps.find(a => a.name === 'hci_esp32');
+        state.fbApp = existing || firebase.initializeApp({ databaseURL: cfg.databaseURL, apiKey: cfg.apiKey || undefined, projectId: cfg.projectId || undefined }, 'hci_esp32');
+        state.fbDb = state.fbApp.database();
+
+        ['utility', 'beverage', 'packaging'].forEach(k => {
+          state.fbDb.ref(`areas/${k}`).on('value', snap => {
+            const d = snap.val(); if (!d) return;
+            const a = state.areas[k], ts = d.ts || formatTime(new Date());
+            const push = (arr, v, dec = 1) => { if (v !== undefined && !isNaN(Number(v))) { arr.push(Number(Number(v).toFixed(dec))); if (arr.length > REALTIME_POINTS) arr.shift(); } };
+            a.labels.push(ts); if (a.labels.length > REALTIME_POINTS) a.labels.shift();
+            push(a.ampR, d.ampR); push(a.ampS, d.ampS); push(a.ampT, d.ampT);
+            push(a.vRN, d.vRN); push(a.vSN, d.vSN); push(a.vTN, d.vTN);
+            push(a.vRS, d.vRS); push(a.vST, d.vST); push(a.vRT, d.vRT);
+            push(a.cosq, d.cosq, 3);
+            if (d.pfR !== undefined) a.pfR = Number(d.pfR);
+            if (d.pfS !== undefined) a.pfS = Number(d.pfS);
+            if (d.pfT !== undefined) a.pfT = Number(d.pfT);
+            if (d.freq !== undefined) a.freq = Number(d.freq);
+            if (d.kwhHourly !== undefined) a.energyByRange.harian.data[new Date().getHours()] = Number(d.kwhHourly);
+            const inst = getAreaInstant(k);
+            state.logs.unshift({ ts, areaName: k.toUpperCase(), ...inst, status: 'Online' });
+            if (state.logs.length > 50) state.logs.pop();
+            syncTodayBillingRow();
+            renderAll();
+          });
         });
-        const url = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `electrical_dashboard_${state.view}_${new Date().toISOString().slice(0, 10)}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        showToast(t('imgSaved'));
-      } catch (err) {
-        showToast(t('imgFail'));
+
+        Object.keys(PRESSURE_META).forEach(pk => {
+          state.fbDb.ref(`pressures/${pk}`).on('value', snap => {
+            const d = snap.val(); if (d === null || d === undefined) return;
+            const val = Number(typeof d === 'object' ? (d.value ?? d.bar) : d);
+            if (isNaN(val)) return;
+            const ts = (typeof d === 'object' && d.ts) ? d.ts : formatTime(new Date());
+            const ps = state.pressures[pk];
+            ps.labels.push(ts); if (ps.labels.length > 24) ps.labels.shift();
+            ps.values.push(Number(Math.max(0, Math.min(ps.maxScale, val)).toFixed(2))); if (ps.values.length > 24) ps.values.shift();
+            ps.logs.unshift({ ts, source: ps.name, val, status: (val < ps.minNormal || val > ps.maxNormal) ? 'Warning' : 'Normal' });
+            if (ps.logs.length > 40) ps.logs.pop();
+            renderAll();
+          });
+        });
+
+        updateConnUI(true);
+        showToast('Terhubung ke Firebase Realtime Database');
+        return true;
+      } catch (e) {
+        updateConnUI(false);
+        showToast('Gagal terhubung ke Firebase');
+        return false;
       }
     }
 
-    function exportCSV() {
-      const rows = state.view === 'overview' ? state.logs : state.logs.filter(l => l.areaKey === state.view);
-      if (!rows.length) { showToast('Belum ada data sensor'); return; }
-      const headers = ['Waktu', 'Area', 'Zona Tarif', 'Tarif (Rp/kWh)', 'R-N (V)', 'S-N (V)', 'T-N (V)', 'R-S (V)', 'S-T (V)', 'R-T (V)', 'Arus Avg (A)', 'Cos Q', 'Power (kW)', 'Energi Usage (kWh)', 'Status'];
-      const lines = [headers.join(',')];
-      rows.forEach(r => {
-        const hr = Number(String(r.ts).slice(0, 2));
-        const wbp = !isNaN(hr) && isWbpHour(hr);
-        lines.push([r.ts, r.areaName, wbp ? 'WBP' : 'LWBP', (wbp ? state.tariffWBP : state.tariffLWBP).toFixed(2), r.vRN.toFixed(1), r.vSN.toFixed(1), r.vTN.toFixed(1), r.vRS.toFixed(1), r.vST.toFixed(1), r.vRT.toFixed(1), r.iAvg.toFixed(1), r.pfAvg.toFixed(3), r.kwTot.toFixed(2), Math.round(r.kwhTotal), r.status].join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
+    function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
+    function closeDrawer() { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('drawerOverlay').classList.add('hidden'); }
+
+    function downloadCSV(name, rows) {
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `log_energi_${state.view}_${new Date().toISOString().slice(0, 10)}.csv`;
+      const a = document.createElement('a'); a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast(`CSV ${state.view.toUpperCase()} berhasil diunduh`);
-    }
-
-    function exportBillingCSV() {
-      const mtd = getMonthlyBillingView(state.view);
-      if (!mtd.rows.length) { showToast('Belum ada log tagihan'); return; }
-      const headers = ['Tanggal', 'Area', 'kWh LWBP', 'kWh WBP', 'Total kWh', 'Biaya LWBP (Rp)', 'Biaya WBP (Rp)', 'Tagihan Harian (Rp)', 'Akumulasi MTD (Rp)', 'Status'];
-      const areaLabel = state.view === 'overview' ? 'Plant Total' : state.view.toUpperCase();
-      const lines = [headers.join(',')];
-      mtd.rows.forEach(r => lines.push([r.dateKey, areaLabel, Math.round(r.lwbpKwh), Math.round(r.wbpKwh), Math.round(r.totalKwh), Math.round(r.lwbpCost), Math.round(r.wbpCost), Math.round(r.dailyCost), Math.round(r.mtdCost), r.status].join(',')));
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `log_tagihan_${state.view}_${state.billingLedger.monthKey}.csv`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast(`CSV tagihan ${mtd.monthLabel} berhasil diunduh`);
-    }
-
-    function openTariffModal() {
-      document.getElementById('tariffLwbpInput').value = state.tariffLWBP;
-      document.getElementById('tariffWbpInput').value = state.tariffWBP;
-      document.getElementById('tariffModal').classList.remove('hidden');
-      document.getElementById('tariffModal').classList.add('flex');
-    }
-
-    function closeTariffModal() {
-      document.getElementById('tariffModal').classList.add('hidden');
-      document.getElementById('tariffModal').classList.remove('flex');
-    }
-
-    let liveTimer = null;
-    function startLiveLoop() {
-      if (liveTimer) clearInterval(liveTimer);
-      if (state.isLive) liveTimer = setInterval(tickSimulation, 3500);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
       if (window.lucide) lucide.createIcons();
       initData();
-      initBillingLedger();
       initCharts();
-      applyLanguage();
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
-      startLiveLoop();
+      updateConnUI(false);
+      renderAll();
 
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.lang = btn.dataset.lang;
-          try { localStorage.setItem('hci_energy_lang', state.lang); } catch (e) {}
-          applyLanguage();
-          showToast(t('langToast'));
-        });
-      });
-
-      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
-      document.querySelectorAll('.pill-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.range = btn.dataset.range;
-          document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.range === state.range));
-          renderAll();
-        });
-      });
-
-      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
-      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-      document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
-
-      document.getElementById('toggleLiveBtn').addEventListener('click', () => {
-        state.isLive = !state.isLive;
-        document.getElementById('liveLabel').textContent = state.isLive ? 'LIVE: ON' : 'LIVE: PAUSE';
-        document.getElementById('liveDot').className = state.isLive ? 'w-2 h-2 rounded-full bg-fs-mint pulse-mint' : 'w-2 h-2 rounded-full bg-slate-400';
-        document.getElementById('sidebarStatusPill').innerHTML = state.isLive
-          ? '<span class="w-2 h-2 rounded-full bg-fs-mint pulse-mint"></span>LIVE'
-          : '<span class="w-2 h-2 rounded-full bg-slate-400"></span>PAUSE';
-        startLiveLoop();
-        showToast(state.isLive ? 'Simulasi real-time aktif' : 'Simulasi dijeda');
-      });
-
-      document.getElementById('refreshBtn').addEventListener('click', () => { tickSimulation(); showToast('Data diperbarui'); });
-      document.getElementById('scrollBillingBtn').addEventListener('click', () => { closeDrawer(); document.getElementById('billingSection').scrollIntoView({ behavior: 'smooth' }); });
-
-      document.getElementById('exportTableBtn').addEventListener('click', exportCSV);
-      document.getElementById('exportSidebarBtn').addEventListener('click', exportCSV);
-      document.getElementById('downloadImgSidebarBtn').addEventListener('click', () => { closeDrawer(); downloadDashboardImage(); });
-      document.getElementById('downloadImgHeaderBtn').addEventListener('click', downloadDashboardImage);
-      document.getElementById('exportBillingCsvBtn').addEventListener('click', exportBillingCSV);
-
-      document.getElementById('openTariffBtn').addEventListener('click', () => { closeDrawer(); openTariffModal(); });
-      document.getElementById('changeTariffInline').addEventListener('click', openTariffModal);
-      document.getElementById('closeTariffModal').addEventListener('click', closeTariffModal);
-      document.getElementById('cancelTariffBtn').addEventListener('click', closeTariffModal);
-      document.getElementById('saveTariffBtn').addEventListener('click', () => {
-        const lwbp = Number(document.getElementById('tariffLwbpInput').value);
-        const wbp = Number(document.getElementById('tariffWbpInput').value);
-        if (!lwbp || lwbp < 1 || !wbp || wbp < 1) { showToast('Masukkan nilai tarif LWBP & WBP yang valid'); return; }
-        state.tariffLWBP = Number(lwbp.toFixed(2));
-        state.tariffWBP = Number(wbp.toFixed(2));
-        try {
-          localStorage.setItem('hci_energy_tariff_lwbp', String(state.tariffLWBP));
-          localStorage.setItem('hci_energy_tariff_wbp', String(state.tariffWBP));
-        } catch (e) {}
-        closeTariffModal();
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+        closeDrawer();
         renderAll();
-        showToast(`Tarif LWBP Rp ${fmt(state.tariffLWBP, 2)} & WBP Rp ${fmt(state.tariffWBP, 2)} tersimpan`);
+      }));
+
+      document.querySelectorAll('.pill-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.range = btn.dataset.range;
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.range === state.range));
+        renderAll();
+      }));
+
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem('hci_energy_lang', state.lang);
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          const active = b.dataset.lang === state.lang;
+          b.className = active ? 'lang-btn px-2.5 py-1 rounded-full bg-fs-mint text-slate-950 transition' : 'lang-btn px-2.5 py-1 rounded-full text-slate-200 hover:text-white transition';
+        });
+        updateLiveClock();
+        renderAll();
+      }));
+
+      on('openDrawerBtn', () => { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('drawerOverlay').classList.remove('hidden'); });
+      on('closeDrawerBtn', closeDrawer);
+      on('drawerOverlay', closeDrawer);
+      on('toggleLiveBtn', () => openModal('firebaseModal'));
+      on('openFirebaseBtn', () => { closeDrawer(); openModal('firebaseModal'); });
+      on('closeFirebaseModal', () => closeModal('firebaseModal'));
+      on('cancelFirebaseBtn', () => closeModal('firebaseModal'));
+      on('fbDisconnectBtn', () => { localStorage.removeItem(FB_KEY); disconnectFirebase(true); closeModal('firebaseModal'); });
+      on('saveFirebaseBtn', () => {
+        const cfg = {
+          databaseURL: document.getElementById('fbDbUrl').value.trim(),
+          apiKey: document.getElementById('fbApiKey').value.trim(),
+          projectId: document.getElementById('fbProjectId').value.trim()
+        };
+        if (connectFirebase(cfg)) { localStorage.setItem(FB_KEY, JSON.stringify(cfg)); closeModal('firebaseModal'); }
       });
+
+      on('openTariffBtn', () => { closeDrawer(); document.getElementById('tariffLwbpInput').value = state.tariffLWBP; document.getElementById('tariffWbpInput').value = state.tariffWBP; openModal('tariffModal'); });
+      on('changeTariffInline', () => { document.getElementById('tariffLwbpInput').value = state.tariffLWBP; document.getElementById('tariffWbpInput').value = state.tariffWBP; openModal('tariffModal'); });
+      on('closeTariffModal', () => closeModal('tariffModal'));
+      on('cancelTariffBtn', () => closeModal('tariffModal'));
+      on('saveTariffBtn', () => {
+        const l = Number(document.getElementById('tariffLwbpInput').value), w = Number(document.getElementById('tariffWbpInput').value);
+        if (l > 0 && w > 0) {
+          state.tariffLWBP = l; state.tariffWBP = w;
+          localStorage.setItem('hci_energy_tariff_lwbp', String(l));
+          localStorage.setItem('hci_energy_tariff_wbp', String(w));
+          closeModal('tariffModal'); renderAll(); showToast('Tarif tersimpan');
+        }
+      });
+
+      on('refreshBtn', () => { renderAll(); showToast(state.fbConnected ? 'Data diperbarui' : 'Menunggu koneksi Firebase'); });
+      on('scrollBillingBtn', () => { closeDrawer(); document.getElementById('billingSection')?.scrollIntoView({ behavior: 'smooth' }); });
+      on('exportTableBtn', () => downloadCSV('log_sensor.csv', ['Waktu,Area,R-N,S-N,T-N,R-S,S-T,R-T,Arus,CosQ,kW,kWh', ...state.logs.map(r => `${r.ts},${r.areaName},${r.vRN},${r.vSN},${r.vTN},${r.vRS},${r.vST},${r.vRT},${r.iAvg},${r.pfAvg},${r.kwTot},${r.kwhTotal}`)]));
+      on('exportSidebarBtn', () => document.getElementById('exportTableBtn').click());
+      on('exportBillingCsvBtn', () => downloadCSV('log_tagihan.csv', ['Tanggal,Status', ...(state.billingLedger?.days || []).map(d => `${d.dateKey},${d.status}`)]));
+      on('exportPressureCsvBtn', () => { const ps = state.pressures[state.view]; if (ps) downloadCSV(`trend_${state.view}.csv`, ['Waktu,Sumber,Bar,Status', ...ps.logs.map(r => `${r.ts},${r.source},${r.val},${r.status}`)]); });
+
+      const saveImg = async () => {
+        if (typeof html2canvas === 'undefined') { showToast('Library gambar belum termuat'); return; }
+        showToast('Menyiapkan PNG...');
+        try {
+          const c = await html2canvas(document.body, { scale: 2, backgroundColor: '#182342' });
+          const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `energy_dashboard_${state.view}.png`; a.click();
+          showToast('Gambar PNG diunduh');
+        } catch (e) { showToast('Gagal membuat gambar'); }
+      };
+      on('downloadImgHeaderBtn', saveImg);
+      on('downloadImgSidebarBtn', () => { closeDrawer(); saveImg(); });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_KEY) || 'null');
+        if (saved?.databaseURL) connectFirebase(saved);
+      } catch (e) {}
     });
   </script>
 </body>
