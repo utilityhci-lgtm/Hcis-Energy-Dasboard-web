@@ -126,7 +126,7 @@
         </button>
         <div class="text-lg font-extrabold tracking-widest text-white">PT. HON <span class="text-fs-mint">CHUAN</span></div>
         <div class="text-[11px] font-semibold tracking-[0.2em] text-slate-400 mt-1">SURABAYA PLANT</div>
-        <div class="text-[10px] font-bold tracking-[0.28em] text-fs-coral mt-1.5 uppercase">Energy IoT</div>
+        <div class="text-[10px] font-bold tracking-[0.28em] text-fs-coral mt-2 uppercase">Energy IoT</div>
       </div>
 
       <nav class="flex-1 py-3 space-y-0.5 overflow-y-auto scrollbar-thin">
@@ -170,7 +170,7 @@
 
         <button id="openFirebaseBtn" class="nav-btn">
           <i data-lucide="wifi" class="w-4 h-4 shrink-0 text-amber-300"></i>
-          <span data-i18n="navFirebase">Koneksi ESP32 / Firebase</span>
+          <span data-i18n="navFirebase">RS485 / MQTT / Firebase</span>
         </button>
         <button id="openTariffBtn" class="nav-btn">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
@@ -538,7 +538,7 @@
               </div>
             </div>
             <div class="xl:col-span-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Saat Ini</div><div id="pKpiNow" class="text-2xl font-extrabold text-fs-mint tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Firebase ESP32</div></div>
+              <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Saat Ini</div><div id="pKpiNow" class="text-2xl font-extrabold text-fs-mint tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">RS485 • ESP32 • MQTT • Firebase</div></div>
               <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Rata-Rata</div><div id="pKpiAvg" class="text-2xl font-extrabold text-white tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Sesi aktif</div></div>
               <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Minimum</div><div id="pKpiMin" class="text-2xl font-extrabold text-fs-yellow tabular-nums my-2">0.00 bar</div><div class="text-[11px] text-slate-400">Terendah</div></div>
               <div class="fs-card p-4"><div class="text-[11px] uppercase text-slate-400">Maksimum</div><div id="pKpiMax" class="text-2xl font-extrabold text-fs-coral tabular-nums my-2">0.00 bar</div><div id="pKpiScaleMaxLbl" class="text-[11px] text-slate-400">Skala maks: 9,5 bar</div></div>
@@ -600,8 +600,24 @@
   <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="fs-card w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-300"></i>Koneksi ESP32 / Firebase</h3>
+        <h3 class="font-bold text-sm uppercase tracking-wider text-white flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-300"></i>Arsitektur Data IoT &amp; Firebase</h3>
         <button id="closeFirebaseModal" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-3 rounded-lg bg-[#131632] border border-white/10 space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Alur Data (Data Pipeline)</div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">PM &amp; Pressure Tx</span>
+          <span class="text-slate-500">&rarr;</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">TTL to RS485</span>
+          <span class="text-slate-500">&rarr;</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">ESP32</span>
+          <span class="text-slate-500">&rarr;</span>
+          <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/30">MQTT</span>
+          <span class="text-slate-500">&rarr;</span>
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Firebase</span>
+          <span class="text-slate-500">&rarr;</span>
+          <span class="px-2 py-0.5 rounded bg-fs-mint/15 text-fs-mint border border-fs-mint/30">Web App</span>
+        </div>
       </div>
       <div class="space-y-3 text-xs">
         <div>
@@ -638,7 +654,7 @@
         navLpComp: 'Trend LP Compressor',
         navHpComp1: 'Trend HP Compressor 1',
         navHpComp2: 'Trend HP Compressor 2',
-        navFirebase: 'Koneksi ESP32 / Firebase',
+        navFirebase: 'RS485 / MQTT / Firebase',
         navTariff: 'Tarif LWBP / WBP',
         navBilling: 'Log Tagihan Harian',
         navExportCsv: 'Ekspor CSV Sensor',
@@ -667,7 +683,7 @@
         daysShort: 'hr',
         zoneLwbp: 'LWBP AKTIF',
         zoneWbp: 'WBP AKTIF',
-        waitingFb: 'MENUNGGU FIREBASE',
+        waitingFb: 'MENUNGGU MQTT / FIREBASE',
         langSwitched: 'Bahasa diubah ke Bahasa Indonesia',
         rangeLabels: { harian: '24 Jam', mingguan: 'Bulan Ini', bulanan: '30 Hari' }
       },
@@ -677,7 +693,7 @@
         navLpComp: 'LP Compressor Trend',
         navHpComp1: 'HP Compressor 1 Trend',
         navHpComp2: 'HP Compressor 2 Trend',
-        navFirebase: 'ESP32 / Firebase Config',
+        navFirebase: 'RS485 / MQTT / Firebase',
         navTariff: 'LWBP / WBP Tariff',
         navBilling: 'Daily Billing Log',
         navExportCsv: 'Export Sensor CSV',
@@ -706,7 +722,7 @@
         daysShort: 'd',
         zoneLwbp: 'LWBP ACTIVE',
         zoneWbp: 'WBP ACTIVE',
-        waitingFb: 'WAITING FIREBASE',
+        waitingFb: 'WAITING MQTT / FIREBASE',
         langSwitched: 'Language switched to English',
         rangeLabels: { harian: '24 Hours', mingguan: 'This Month', bulanan: '30 Days' }
       }
@@ -1145,7 +1161,7 @@
       const dot = document.getElementById('liveDot');
       const btn = document.getElementById('toggleLiveBtn');
       const sb = document.getElementById('sidebarStatusPill');
-      lbl.textContent = connected ? 'ESP32: ONLINE' : t('waitingFb');
+      lbl.textContent = connected ? 'MQTT / FB: ONLINE' : t('waitingFb');
       dot.className = connected ? 'w-2 h-2 rounded-full bg-fs-mint pulse-mint' : 'w-2 h-2 rounded-full bg-amber-300';
       btn.className = connected
         ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-fs-mint/15 text-fs-mint border border-fs-mint/35 transition'
